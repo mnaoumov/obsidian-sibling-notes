@@ -26,7 +26,7 @@ caption: Delete the current file and go to the next item
 await require('/demoSetup.ts').runNavigationCommand(app, 'delete-and-go-to-next');
 ```
 
-Manual equivalent: **`Sibling Notes`: Delete the current file and go to the next item** in the Command Palette. Bind it to a hotkey in **Settings → Hotkeys** for a quick review.
+Manual equivalent: `Sibling Notes: Delete the current file and go to the next item` in the Command Palette. Bind it to a hotkey in **Settings → Hotkeys** for a quick review.
 
 `Article 3` should now be open.
 

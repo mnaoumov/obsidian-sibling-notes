@@ -11,7 +11,7 @@ caption: Open the virtual folder note of Appendix
 await require('/demoSetup.ts').openMaterialFolder(app, 'Appendix');
 ```
 
-Manual equivalent: open `Chapter 1` and run **`Sibling Notes`: Go to the first item in the folder**. Landing on a subfolder with any of the plugin's steps opens its virtual folder note.
+Manual equivalent: open `Chapter 1` and run `Sibling Notes: Go to the first item in the folder`. Landing on a subfolder with any of the plugin's steps opens its virtual folder note.
 
 ## What it shows
 
@@ -38,7 +38,7 @@ await require('/demoSetup.ts').openMaterialFolder(app, 'Appendix');
 await require('/demoSetup.ts').runNavigationCommand(app, 'enter-folder');
 ```
 
-Manual equivalent: click **Enter**, or run **`Sibling Notes`: Go into the folder, to its first item** in the Command Palette (`Ctrl+P` / `Cmd+P`).
+Manual equivalent: click **Enter**, or run `Sibling Notes: Go into the folder, to its first item` in the Command Palette (`Ctrl+P` / `Cmd+P`).
 
 ## Which note is the folder note
 
@@ -57,7 +57,7 @@ caption: Open the virtual folder note of Projects
 await require('/demoSetup.ts').openFolder(app, 'Materials/04 Virtual folder note/Projects');
 ```
 
-Manual equivalent: open `Projects.md` in `Materials/04 Virtual folder note/` and run **`Sibling Notes`: Go to the first item in the folder**, which lands on the folder `Projects`.
+Manual equivalent: open `Projects.md` in `Materials/04 Virtual folder note/` and run `Sibling Notes: Go to the first item in the folder`, which lands on the folder `Projects`.
 
 The view lists [Garden](<./Materials/04 Virtual folder note/Projects/Garden.md>) and [Kitchen](<./Materials/04 Virtual folder note/Projects/Kitchen.md>), and below them shows `Projects.md`. Turn off the beside convention, and `Projects` has no folder note anymore:
 

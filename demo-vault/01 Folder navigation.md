@@ -26,7 +26,7 @@ caption: Go to the next item
 await require('/demoSetup.ts').runNavigationCommand(app, 'go-to-next');
 ```
 
-Manual equivalent: run **`Sibling Notes`: Go to the next item in the folder** in the Command Palette (`Ctrl+P` / `Cmd+P`).
+Manual equivalent: run `Sibling Notes: Go to the next item in the folder` in the Command Palette (`Ctrl+P` / `Cmd+P`).
 
 The other steps work the same way:
 
@@ -41,7 +41,7 @@ caption: Go to the first item
 await require('/demoSetup.ts').runNavigationCommand(app, 'go-to-first');
 ```
 
-Manual equivalent: run **`Sibling Notes`: Go to the first item in the folder**.
+Manual equivalent: run `Sibling Notes: Go to the first item in the folder`.
 
 The first item is the subfolder `Appendix`. A subfolder is an item like any other: landing on it opens its **virtual folder note**, a view that lists what the folder holds, and the next step goes on from it to `Chapter 1`. [04 Virtual folder note](<./04 Virtual folder note.md>) describes that view.
 
@@ -58,7 +58,7 @@ await require('/demoSetup.ts').runNavigationCommand(app, 'go-to-first');
 await require('/demoSetup.ts').runNavigationCommand(app, 'enter-folder');
 ```
 
-Manual equivalent: run **`Sibling Notes`: Go to the first item in the folder**, then **`Sibling Notes`: Go into the folder, to its first item**, or press **Enter** on the virtual folder note.
+Manual equivalent: run `Sibling Notes: Go to the first item in the folder`, then `Sibling Notes: Go into the folder, to its first item`, or press **Enter** on the virtual folder note.
 
 `Appendix/Appendix` should now be open. It is the first item of `Appendix`, and it is also that folder's folder note.
 
@@ -74,7 +74,7 @@ await require('/demoSetup.ts').openMaterial(app, 'Appendix/Notes.md');
 await require('/demoSetup.ts').runNavigationCommand(app, 'go-up');
 ```
 
-Manual equivalent: open `Notes` in `Appendix`, then run **`Sibling Notes`: Go up to the parent folder**.
+Manual equivalent: open `Notes` in `Appendix`, then run `Sibling Notes: Go up to the parent folder`.
 
 ## Your own sort order
 
@@ -89,7 +89,7 @@ await require('/demoSetup.ts').openMaterial(app, 'Chapter 2.md');
 await require('/demoSetup.ts').runNavigationCommand(app, 'go-to-next');
 ```
 
-Manual equivalent: click the sort button at the top of the File explorer, pick **File name (Z to A)**, open `Chapter 2` and run **`Sibling Notes`: Go to the next item in the folder**.
+Manual equivalent: click the sort button at the top of the File explorer, pick **File name (Z to A)**, open `Chapter 2` and run `Sibling Notes: Go to the next item in the folder`.
 
 `Chapter 1` should now be open, because it comes after `Chapter 2` in Z to A order. The subfolder `Appendix` stays first: the File explorer keeps folders on top in every sort order, and so does the plugin. Put the order back:
 

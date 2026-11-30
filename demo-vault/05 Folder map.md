@@ -12,7 +12,7 @@ await require('/demoSetup.ts').openMaterial(app, 'Chapter 2.md');
 require('/demoSetup.ts').showFolderMap(app);
 ```
 
-Manual equivalent: open `Chapter 2` and click the map button at the right end of the navigator bar, or run **`Sibling Notes`: Show the folder map** in the Command Palette (`Ctrl+P` / `Cmd+P`).
+Manual equivalent: open `Chapter 2` and click the map button at the right end of the navigator bar, or run `Sibling Notes: Show the folder map` in the Command Palette (`Ctrl+P` / `Cmd+P`).
 
 On desktop the map opens as a popover under the button. On mobile it rises from the bottom of the screen as a sheet. `Escape`, a click outside it, or the map button again closes it.
 
@@ -39,7 +39,7 @@ await require('/demoSetup.ts').openMaterial(app, 'Chapter 2.md');
 require('/demoSetup.ts').pinFolderMap(app);
 ```
 
-Manual equivalent: click the pin at the top of the folder map, or run **`Sibling Notes`: Pin the folder map to the side panel**.
+Manual equivalent: click the pin at the top of the folder map, or run `Sibling Notes: Pin the folder map to the side panel`.
 
 Unpin it:
 
