@@ -31,7 +31,7 @@ Manual equivalent: run `Sibling Notes: Go to the next item in the folder` in the
 The other steps work the same way:
 
 - **Go to the previous item in the folder** steps back one item.
-- **Go to the first item in the folder** and **Go to the last item in the folder** jump to either end.
+- `Go to the first item in the folder` and **Go to the last item in the folder** jump to either end.
 - **Go a page up in the folder** and **Go a page down in the folder** move several items at once, and stop at the ends. How many is the **Page size** setting, in [02 Settings](<./02 Settings.md>).
 
 ```code-button
@@ -47,7 +47,7 @@ The first item is the subfolder `Appendix`. A subfolder is an item like any othe
 
 ## Go into a subfolder
 
-On a subfolder's virtual folder note, **Go into the folder, to its first item** opens the first item inside it.
+On a subfolder's virtual folder note, `Go into the folder, to its first item` opens the first item inside it.
 
 ```code-button
 ---
@@ -64,7 +64,7 @@ Manual equivalent: run `Sibling Notes: Go to the first item in the folder`, then
 
 ## Go up
 
-From a note inside a subfolder, **Go up to the parent folder** goes to the parent folder's sequence and lands on the subfolder you just left, which opens its virtual folder note.
+From a note inside a subfolder, `Go up to the parent folder` goes to the parent folder's sequence and lands on the subfolder you just left, which opens its virtual folder note.
 
 ```code-button
 ---
