@@ -5,6 +5,7 @@ import type {
   WorkspaceLeaf
 } from 'obsidian';
 
+import { forEachWindow } from '@mnaoumov/obsidian-lib/components/all-windows-event-component';
 import { ComponentEx } from '@mnaoumov/obsidian-lib/components/component-ex';
 import { invokeAsyncSafely } from '@mnaoumov/typescript-lib/async';
 import { ViewType } from '@obsidian-typings/obsidian-public-latest/implementations';
@@ -104,10 +105,11 @@ export class OverscrollComponent extends ComponentEx {
   }
 
   public override onload(): void {
-    this.registerDocument(activeDocument);
-    this.registerEvent(this.app.workspace.on('window-open', (_workspaceWindow, win) => {
-      this.registerDocument(win.document);
-    }));
+    forEachWindow({
+      app: this.app,
+      callback: (win) => this.listenOnDocument(win.document),
+      component: this
+    });
     this.register(() => {
       this.clearPauseTimeout();
       this.indicator.hide();
@@ -253,6 +255,33 @@ export class OverscrollComponent extends ComponentEx {
     }
   }
 
+  private listenOnDocument(doc: Document): () => void {
+    const onWheel = (wheelEvent: WheelEvent): void => {
+      this.handleWheel(wheelEvent);
+    };
+    const onTouchStart = (touchEvent: TouchEvent): void => {
+      this.handleTouchStart(touchEvent);
+    };
+    const onTouchMove = (touchEvent: TouchEvent): void => {
+      this.handleTouchMove(touchEvent);
+    };
+    const onTouchEnd = (): void => {
+      this.handleTouchEnd();
+    };
+    doc.addEventListener('wheel', onWheel, { capture: true, passive: false });
+    doc.addEventListener('touchstart', onTouchStart, { capture: true, passive: true });
+    doc.addEventListener('touchmove', onTouchMove, { capture: true, passive: true });
+    doc.addEventListener('touchend', onTouchEnd, { capture: true, passive: true });
+    doc.addEventListener('touchcancel', onTouchEnd, { capture: true, passive: true });
+    return () => {
+      doc.removeEventListener('wheel', onWheel, { capture: true });
+      doc.removeEventListener('touchstart', onTouchStart, { capture: true });
+      doc.removeEventListener('touchmove', onTouchMove, { capture: true });
+      doc.removeEventListener('touchend', onTouchEnd, { capture: true });
+      doc.removeEventListener('touchcancel', onTouchEnd, { capture: true });
+    };
+  }
+
   /**
    * Opens the item a pull reached. Going back lands at the end of the previous item, so reading backwards is
    * continuous.
@@ -265,23 +294,6 @@ export class OverscrollComponent extends ComponentEx {
     await this.siblingNavigator.navigate(action, { item, leaf });
     if (action === NavigationAction.Previous) {
       await scrollToEnd(leaf);
-    }
-  }
-
-  private registerDocument(doc: Document): void {
-    this.registerDomEvent(doc, 'wheel', (wheelEvent) => {
-      this.handleWheel(wheelEvent);
-    }, { capture: true, passive: false });
-    this.registerDomEvent(doc, 'touchstart', (touchEvent) => {
-      this.handleTouchStart(touchEvent);
-    }, { capture: true, passive: true });
-    this.registerDomEvent(doc, 'touchmove', (touchEvent) => {
-      this.handleTouchMove(touchEvent);
-    }, { capture: true, passive: true });
-    for (const eventName of ['touchend', 'touchcancel'] as const) {
-      this.registerDomEvent(doc, eventName, () => {
-        this.handleTouchEnd();
-      }, { capture: true, passive: true });
     }
   }
 }
