@@ -50,6 +50,7 @@ interface Fixture {
   readonly files: Record<string, TFile>;
   readonly folder: TFolder;
   readonly markdownLeaves: WorkspaceLeaf[];
+  readonly mockApp: App;
   readonly navigate: Mock<SiblingNavigator['navigate']>;
   readonly settings: Mutable<OverscrollSettings>;
   readonly targets: Partial<Record<NavigationAction, null | TAbstractFile>>;
@@ -375,11 +376,18 @@ describe('OverscrollComponent', () => {
     expect(fixture.navigate).not.toHaveBeenCalled();
   });
 
-  it('listens in every window it opens, and leaves nothing behind when unloaded', () => {
-    const registerDomEventSpy = vi.spyOn(fixture.component, 'registerDomEvent');
+  it('listens in every window it opens, stops when one closes, and leaves nothing behind when unloaded', async () => {
+    // Pop-out windows are reached once the layout is ready, which `forEachWindow` waits for on a timer.
+    fixture.mockApp.workspace.setLayoutReady__();
+    await vi.runAllTimersAsync();
     const otherWindowDocument = activeDocument.implementation.createHTMLDocument();
-    fixture.app.workspace.trigger('window-open', {}, { document: otherWindowDocument });
-    expect(registerDomEventSpy.mock.calls.map(([target]) => target)).toContain(otherWindowDocument);
+    const addSpy = vi.spyOn(otherWindowDocument, 'addEventListener');
+    const removeSpy = vi.spyOn(otherWindowDocument, 'removeEventListener');
+    const otherWindow = { document: otherWindowDocument };
+    fixture.app.workspace.trigger('window-open', { win: otherWindow }, otherWindow);
+    expect(addSpy.mock.calls.map(([type]) => type)).toEqual(['wheel', 'touchstart', 'touchmove', 'touchend', 'touchcancel']);
+    fixture.app.workspace.trigger('window-close', { win: otherWindow }, otherWindow);
+    expect(removeSpy.mock.calls.map(([type]) => type)).toEqual(['wheel', 'touchstart', 'touchmove', 'touchend', 'touchcancel']);
 
     const { editorScrollerEl, view } = openMarkdownView();
     wheel(editorScrollerEl, NOTCH);
@@ -426,6 +434,7 @@ describe('OverscrollComponent', () => {
       files,
       folder,
       markdownLeaves,
+      mockApp: app,
       navigate,
       settings: { overscrollDistancePercent: 50, overscrollEdges: OverscrollEdges.Bottom },
       targets: { [NavigationAction.Next]: files['c'], [NavigationAction.Previous]: files['a'] } as Fixture['targets'],
