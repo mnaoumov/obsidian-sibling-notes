@@ -29,6 +29,32 @@
   margin-bottom: var(--sibling-notes-scroll-past-end, var(--size-4-2));
 }
 
+/*
+ * From Obsidian 1.16 the editor sets its scroll-past-end space through CSS alone: `--editor-bottom-space` on
+ * `.cm-sizer`, used as the content's bottom padding, or, with backlinks in the document, `--backlinks-gap` as that
+ * padding and the rest as the backlinks' height. The plugin marks the sizer while the bottom bar is in it, and this
+ * moves the padding below the bar. Up to 1.15 the plugin sets `--sibling-notes-scroll-past-end` instead, which wins.
+ */
+.markdown-source-view.mod-cm6 .cm-sizer.sibling-notes-bottom-bar-in-editor > .cm-contentContainer > .cm-content {
+  padding-bottom: 0;
+}
+
+.markdown-source-view.mod-cm6 .cm-sizer.sibling-notes-bottom-bar-in-editor > .sibling-notes-navigator-bar[data-placement="bottom"] {
+  margin-bottom: var(--sibling-notes-scroll-past-end, var(--editor-bottom-space, var(--size-4-2)));
+}
+
+/*
+ * With backlinks in the document the 1.16 sizer is a grid whose last row is the backlinks' own. Two more auto rows
+ * keep both bars above that row, in document order. The plugin marks the sizer while either bar is in it.
+ */
+.markdown-source-view.mod-cm6 .cm-sizer.has-backlinks.sibling-notes-navigator-bar-in-editor {
+  grid-template-rows: auto auto auto auto auto [backlinks] minmax(min-content, 1fr);
+}
+
+.markdown-source-view.mod-cm6 .cm-sizer.has-backlinks.sibling-notes-bottom-bar-in-editor > .sibling-notes-navigator-bar[data-placement="bottom"] {
+  margin-bottom: var(--sibling-notes-scroll-past-end, var(--backlinks-gap));
+}
+
 .sibling-notes-navigator-bar-button:disabled {
   opacity: 0.35;
   cursor: default;
