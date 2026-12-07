@@ -279,6 +279,36 @@ describe('NavigatorBarComponent', () => {
     expect(editor.contentEl.style.paddingBottom).toBe('0px');
   });
 
+  it('marks the editor\'s sizer for the stylesheet and patches nothing when the editor sets its space through CSS (1.16+)', () => {
+    delete editViewPrototype['updateBottomPadding'];
+    const testView = openView();
+    const { editor } = testView;
+    loadAndRefresh();
+
+    expect(editViewPrototype['updateBottomPadding']).toBeUndefined();
+    expect(editor.sizerEl.hasClass('sibling-notes-bottom-bar-in-editor')).toBe(true);
+    expect(editor.sizerEl.hasClass('sibling-notes-navigator-bar-in-editor')).toBe(true);
+
+    fixture.visibility = { showBottomBar: false, showTopBar: true };
+    fixture.component.refresh();
+    expect(editor.sizerEl.hasClass('sibling-notes-bottom-bar-in-editor')).toBe(false);
+    expect(editor.sizerEl.hasClass('sibling-notes-navigator-bar-in-editor')).toBe(true);
+
+    showPreview(testView);
+    fixture.component.refresh();
+    expect(editor.sizerEl.hasClass('sibling-notes-navigator-bar-in-editor')).toBe(false);
+  });
+
+  it('takes the sizer marks off on unload', () => {
+    const { editor } = openView();
+    loadAndRefresh();
+
+    fixture.component.unload();
+
+    expect(editor.sizerEl.hasClass('sibling-notes-bottom-bar-in-editor')).toBe(false);
+    expect(editor.sizerEl.hasClass('sibling-notes-navigator-bar-in-editor')).toBe(false);
+  });
+
   it('leaves the scroll-past-end space on the content when the bottom bar is not in the editor', () => {
     fixture.visibility = { showBottomBar: false, showTopBar: true };
     const { editor, view } = openView();

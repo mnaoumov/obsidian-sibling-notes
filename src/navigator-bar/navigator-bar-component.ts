@@ -56,6 +56,18 @@ const SCROLL_PAST_END_CSS_PROPERTY = '--sibling-notes-scroll-past-end';
 const NO_PADDING = '0px';
 
 /**
+ * Marks an editor's `.cm-sizer` while the bottom bar is in it, so the stylesheet moves the scroll-past-end space
+ * that Obsidian 1.16 and later set through CSS alone.
+ */
+const BOTTOM_BAR_IN_EDITOR_CSS_CLASS = 'sibling-notes-bottom-bar-in-editor';
+
+/**
+ * Marks an editor's `.cm-sizer` while either bar is in it, so the stylesheet keeps the bars above the embedded
+ * backlinks' grid row in Obsidian 1.16 and later.
+ */
+const NAVIGATOR_BAR_IN_EDITOR_CSS_CLASS = 'sibling-notes-navigator-bar-in-editor';
+
+/**
  * Puts a navigator bar above and below every open note, and keeps them current.
  *
  * Placement follows Obsidian's own inline title, properties and embedded backlinks, which a Markdown view
@@ -64,7 +76,9 @@ const NO_PADDING = '0px';
  *
  * - In the editor, the bars are children of `.cm-sizer`: the top bar its first child, the bottom bar right after
  *   `.cm-contentContainer`. The editor puts its scroll-past-end space on the content's bottom padding, so that
- *   space is moved below the bottom bar, keeping the bar right under the last line.
+ *   space is moved below the bottom bar, keeping the bar right under the last line. Up to 1.15 the editor writes
+ *   that padding inline from `updateBottomPadding`, which is patched. From 1.16 it is CSS alone
+ *   (`--editor-bottom-space` on `.cm-sizer`), so the sizer is marked and the stylesheet moves the space.
  * - In Reading view, the top bar starts the renderer's header section and the bottom bar starts its footer
  *   section. Either section is re-measured after a change, because the renderer lays sections out by their
  *   measured heights.
@@ -210,6 +224,10 @@ export class NavigatorBarComponent extends ComponentEx {
     this.isEditViewPatched = true;
     // The editor's class is not exported, so its prototype is reached through an instance.
     const editViewPrototype = Object.getPrototypeOf(editView) as MarkdownEditView;
+    // Obsidian 1.16 dropped the method and sets the space through CSS, which the stylesheet handles.
+    if (typeof (editViewPrototype as Partial<MarkdownEditView>).updateBottomPadding !== 'function') {
+      return;
+    }
     this.monkeyAroundComponent.registerMethodPatch({
       $object: editViewPrototype,
       methodName: 'updateBottomPadding',
@@ -258,6 +276,7 @@ export class NavigatorBarComponent extends ComponentEx {
       const headerEl = renderer.header?.el;
       const footerEl = renderer.footer?.el;
       bottom.el.setCssProps({ [SCROLL_PAST_END_CSS_PROPERTY]: '' });
+      view.editMode.sizerEl.removeClasses([BOTTOM_BAR_IN_EDITOR_CSS_CLASS, NAVIGATOR_BAR_IN_EDITOR_CSS_CLASS]);
       if (
         headerEl && this.placeOrRemove(top.el, showTopBar, headerEl.firstElementChild === top.el, () => {
           headerEl.prepend(top.el);
@@ -287,6 +306,8 @@ export class NavigatorBarComponent extends ComponentEx {
     const isBottomChanged = this.placeOrRemove(bottom.el, showBottomBar, contentContainerEl.nextElementSibling === bottom.el, () => {
       contentContainerEl.after(bottom.el);
     });
+    sizerEl.toggleClass(BOTTOM_BAR_IN_EDITOR_CSS_CLASS, bottom.el.parentElement === sizerEl);
+    sizerEl.toggleClass(NAVIGATOR_BAR_IN_EDITOR_CSS_CLASS, top.el.parentElement === sizerEl || bottom.el.parentElement === sizerEl);
     if (isTopChanged || isBottomChanged) {
       // Re-runs `updateBottomPadding`, which puts the scroll-past-end space back where it belongs.
       editView.onResize();
@@ -323,6 +344,7 @@ export class NavigatorBarComponent extends ComponentEx {
     const wasInEditor = viewBars.top.el.parentElement === view.editMode.sizerEl || viewBars.bottom.el.parentElement === view.editMode.sizerEl;
     viewBars.top.el.detach();
     viewBars.bottom.el.detach();
+    view.editMode.sizerEl.removeClasses([BOTTOM_BAR_IN_EDITOR_CSS_CLASS, NAVIGATOR_BAR_IN_EDITOR_CSS_CLASS]);
     if (wasInEditor) {
       view.editMode.onResize();
     } else {

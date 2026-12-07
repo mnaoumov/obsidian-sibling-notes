@@ -29,8 +29,10 @@ interface BarSnapshot {
 
 interface BarState {
   readonly activePath: string;
+  readonly backlinksGap: null | number;
   readonly bottom: BarSnapshot | null;
   readonly bottomBarGap: number;
+  readonly bottomBarSpaceBelow: number;
   readonly editorContentPadding: string;
   readonly editorOrder: string[];
   readonly isSourceMode: boolean;
@@ -122,7 +124,18 @@ describe('navigator bar', () => {
       // The scroll-past-end space moved from below the last line to below the bottom bar.
       expect(atFirst.editorContentPadding).toBe('0px');
       expect(atFirst.bottomBarGap).toBeLessThan(50);
+      expect(atFirst.bottomBarSpaceBelow).toBeGreaterThan(50);
       expect(atFirst.top).toStrictEqual({ disabled: ['home', 'pageUp', 'previous'], position: '1 / 3' });
+
+      // With backlinks in the document, Obsidian 1.16 lays the editor out as a grid with a row for the backlinks.
+      await setBacklinksInDocument(true);
+      const withBacklinks = await waitForState('the bars with backlinks in the document', (state) => state.backlinksGap !== null);
+      expect(withBacklinks.editorContentPadding).toBe('0px');
+      expect(withBacklinks.bottomBarGap).toBeGreaterThanOrEqual(0);
+      expect(withBacklinks.bottomBarGap).toBeLessThan(50);
+      expect(withBacklinks.backlinksGap).toBeGreaterThanOrEqual(0);
+      await setBacklinksInDocument(false);
+      await waitForState('the bars without backlinks in the document', (state) => state.backlinksGap === null);
 
       await clickNextBarButton('top');
       const atSecond = await waitForState('Next from the top bar', (state) => state.activePath === `${FOLDER}/b.md` && state.top?.position === '2 / 3');
@@ -211,6 +224,21 @@ describe('navigator bar', () => {
       await setTimeout(CONFIG_SETTLE_DELAY_IN_MILLISECONDS);
     }
 
+    async function setBacklinksInDocument(isShown: boolean): Promise<void> {
+      await evalInObsidian({
+        async callback({ app, isShown: shouldShow }): Promise<void> {
+          const view = app.workspace.getMostRecentLeaf()?.view;
+          if (!view) {
+            throw new Error('No view.');
+          }
+          // The state key the Markdown view's More options > Show backlinks in document toggle writes.
+          await view.setState({ ...view.getState(), backlinks: shouldShow }, { history: false });
+        },
+        input: { isShown },
+        vaultPath
+      });
+    }
+
     async function setSortOrder(sortOrder: string): Promise<void> {
       await evalInObsidian({
         async callback({ app, sortOrder: order }): Promise<void> {
@@ -261,11 +289,15 @@ function readState({ app, obsidianModule }: CommonArguments): BarState {
 
   const contentEl = view.editMode.cm.contentDOM;
   const bottomBar = getBar('bottom');
+  const backlinksEl = view.editMode.sizerEl.querySelector<HTMLElement>(':scope > .embedded-backlinks');
   return {
     activePath: app.workspace.getActiveFile()?.path ?? '',
+    // `MarkdownView.backlinks` is the embedded backlinks component, there only while they show in the document.
+    backlinksGap: bottomBar && backlinksEl && (view as Partial<Record<'backlinks', unknown>>).backlinks ? backlinksEl.getBoundingClientRect().top - bottomBar.getBoundingClientRect().bottom : null,
     bottom: snapshot(bottomBar),
     bottomBarGap: bottomBar ? bottomBar.getBoundingClientRect().top - contentEl.getBoundingClientRect().bottom : NaN,
-    editorContentPadding: contentEl.style.paddingBottom,
+    bottomBarSpaceBelow: bottomBar ? Number.parseFloat(getComputedStyle(bottomBar).marginBottom) : NaN,
+    editorContentPadding: getComputedStyle(contentEl).paddingBottom,
     editorOrder: getChildOrder(view.editMode.sizerEl),
     isSourceMode: view.getState().source,
     mode: view.getMode(),
