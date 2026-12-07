@@ -87,4 +87,4 @@ Checked against the `obsidian-typings` branch `release/obsidian-public/1.14.4`. 
 
 ## Conventions
 
-- Gates: `npm run gate` runs the dependency check (`check:dependencies`: `npm audit` and a warning-free `npm ci --dry-run`; install scripts are decided in `allowScripts`, and the `eslint: $eslint` override keeps eslint-plugin-obsidianmd's `eslint` 9 peers quiet), format, spellcheck, markdown lint with link checks, build, lint, `find-overexposed` and unit-test coverage.
+- Gates: `npm run gate` runs the dependency check (`check:dependencies`: `npm audit` and a warning-free `npm ci --dry-run`; install scripts are decided in `allowScripts`, and the `eslint: $eslint` override keeps the `eslint` 9 peers of `eslint-plugin-obsidianmd` quiet), format, spellcheck, markdown lint with link checks, build, lint, `find-overexposed` and unit-test coverage.
