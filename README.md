@@ -2,55 +2,90 @@
 
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-ffdd00?logo=buy-me-a-coffee&logoColor=black)](https://www.buymeacoffee.com/mnaoumov) [![GitHub release](https://img.shields.io/github/v/release/mnaoumov/obsidian-sibling-notes)](https://github.com/mnaoumov/obsidian-sibling-notes/releases) [![Obsidian downloads](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fobsidianmd%2Fobsidian-releases%2Fmaster%2Fcommunity-plugin-stats.json&query=%24%5B%27sibling-notes%27%5D.downloads&label=Obsidian%20downloads)](https://community.obsidian.md/plugins/sibling-notes) [![Minimum Obsidian version](https://img.shields.io/github/manifest-json/minAppVersion/mnaoumov/obsidian-sibling-notes?label=Obsidian)](https://github.com/mnaoumov/obsidian-sibling-notes/blob/main/manifest.json) [![CI](https://img.shields.io/github/actions/workflow/status/mnaoumov/obsidian-sibling-notes/ci.yml?branch=main&label=CI)](https://github.com/mnaoumov/obsidian-sibling-notes/actions/workflows/ci.yml) [![Coverage: 100%](https://img.shields.io/badge/coverage-100%25-brightgreen)](https://github.com/mnaoumov/obsidian-sibling-notes)
 
-A folder of notes is often meant to be read in order: the chapters of a book, the lessons of a course, the days of a trip. [Obsidian](https://obsidian.md/) has no way to step from one note to the next in a folder. You go back to the File explorer, find where you were, and click the next one, every time.
-
-`Sibling Notes` adds that step. A navigator bar above the note and another below it go to the previous or next item, jump to either end, move a page at a time, or go up to the parent folder. A folder map lists the whole folder at a glance. The order is the one the File explorer shows, including a custom-sort plugin's order, and a subfolder is an item like any note: landing on it opens a view of what it holds, with its folder note.
+Steps through the notes of a folder in File explorer order, with a navigator bar above and below each note.
 
 <!-- markdownlint-disable MD033 -->
 
-<a href="https://github.com/mnaoumov/obsidian-sibling-notes/blob/HEAD/images/screenshots/screenshot-desktop-1.png"><img src="images/screenshots/screenshot-desktop-1.png" alt="Step through the folder in File explorer order" width="600"></a>
-
-<details>
-<summary>More screenshots</summary>
-
-<div>
-<a href="https://github.com/mnaoumov/obsidian-sibling-notes/blob/HEAD/images/screenshots/screenshot-desktop-2.png"><img src="images/screenshots/screenshot-desktop-2.png" alt="The folder map shows where each button goes" width="600"></a>
-<a href="https://github.com/mnaoumov/obsidian-sibling-notes/blob/HEAD/images/screenshots/screenshot-desktop-3.png"><img src="images/screenshots/screenshot-desktop-3.png" alt="A subfolder opens as a view of what it holds" width="600"></a>
-<a href="https://github.com/mnaoumov/obsidian-sibling-notes/blob/HEAD/images/screenshots/screenshot-desktop-4.png"><img src="images/screenshots/screenshot-desktop-4.png" alt="Pin the map to the side panel, and a bar below the note" width="600"></a>
-<a href="https://github.com/mnaoumov/obsidian-sibling-notes/blob/HEAD/images/screenshots/screenshot-desktop-5.png"><img src="images/screenshots/screenshot-desktop-5.png" alt="Choose the bars, the page size and the folder notes" width="600"></a>
-<a href="https://github.com/mnaoumov/obsidian-sibling-notes/blob/HEAD/images/screenshots/screenshot-mobile-1.png"><img src="images/screenshots/screenshot-mobile-1.png" alt="Step through the folder in File explorer order" width="270"></a>
-<a href="https://github.com/mnaoumov/obsidian-sibling-notes/blob/HEAD/images/screenshots/screenshot-mobile-2.png"><img src="images/screenshots/screenshot-mobile-2.png" alt="The folder map shows where each button goes" width="270"></a>
-<a href="https://github.com/mnaoumov/obsidian-sibling-notes/blob/HEAD/images/screenshots/screenshot-mobile-3.png"><img src="images/screenshots/screenshot-mobile-3.png" alt="A second bar waits at the end of the note" width="270"></a>
-<a href="https://github.com/mnaoumov/obsidian-sibling-notes/blob/HEAD/images/screenshots/screenshot-mobile-4.png"><img src="images/screenshots/screenshot-mobile-4.png" alt="A subfolder opens as a view of what it holds" width="270"></a>
-<a href="https://github.com/mnaoumov/obsidian-sibling-notes/blob/HEAD/images/screenshots/screenshot-mobile-5.png"><img src="images/screenshots/screenshot-mobile-5.png" alt="Choose the bars, the page size and the folder notes" width="270"></a>
-</div>
-
-</details>
+<a href="https://github.com/mnaoumov/obsidian-sibling-notes/blob/HEAD/images/films/step-through-folder.mp4"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/mnaoumov/obsidian-sibling-notes/HEAD/images/films/step-through-folder.png"><img src="images/films/step-through-folder.gif" alt="Next opens the next note of the folder, the folder map marks where each button goes, and Home lands on a subfolder shown as a view of what it holds" width="600"></picture></a>
 
 <!-- markdownlint-enable MD033 -->
 
-## Demo vault
+- Previous and next, first and last, a page at a time, and up to the parent folder, as buttons and as commands.
+- The order the File explorer shows, including a custom-sort plugin's order.
+- A subfolder is an item like any note: landing on it opens a view of what it holds, with its folder note.
+- A folder map that lists the whole folder and marks where each button goes.
+- Scroll past the end of a note to open the next one, if you turn it on.
 
-**The documentation is an interactive demo vault.** Every feature has a note that explains what it does and why you would want it, with buttons that open the walkthrough notes, run the plugin's commands and flip its settings, so you can watch it happen.
+## Quick start
 
-**[Start reading here](<./demo-vault/00 Start.md>)** — it is plain markdown, so it works on `GitHub` with nothing installed.
+1. Install the plugin from [the official Community Plugins repository](https://community.obsidian.md/plugins/sibling-notes) and enable it.
+2. Open any note in a folder: the navigator bar above it shows its position, such as `3 / 12`, and its Next button opens the next item.
 
-A copy of the vault ships with every release. You can access it via any of the following:
+The documentation is an interactive demo vault, with buttons that open the walkthrough notes, run the commands and flip the settings. You can open it by:
 
-1. Running the `Sibling Notes: Open demo vault` command, on desktop. The command is not available on mobile, so use the next option there.
-2. Downloading `sibling-notes-demo-vault.zip` from the [Releases](https://github.com/mnaoumov/obsidian-sibling-notes/releases). It unzips into a single `sibling-notes-demo-vault-<version>` folder.
-3. Browsing its source in [`demo-vault/`](./demo-vault/README.md) in this repository.
+1. [Browsing it online](https://mnaoumov.dev/obsidian-sibling-notes/), with nothing installed.
+2. Running the `Sibling Notes: Open demo vault` command, on desktop.
+3. Downloading `sibling-notes-demo-vault.zip` from the [Releases](https://github.com/mnaoumov/obsidian-sibling-notes/releases).
 
-## What it does
+## Feature tour
 
-- **Step through a folder** in File explorer order: previous and next, first and last, a page up or down, up to the parent folder, and into a subfolder. Every step is a command you can bind a hotkey to, and the order follows the File explorer's sort order and the plugins that change it. [01 Folder navigation](<./demo-vault/01 Folder navigation.md>)
-- **A navigator bar above and below every note**, in Live Preview, Source mode and Reading view, with the position such as `3 / 12` and each step a button. A mod-click or a middle click opens the step in a new tab. Either bar can be hidden. [03 Navigator bar](<./demo-vault/03 Navigator bar.md>)
-- **A virtual folder note for every subfolder**: a view, not a file, that lists what the folder holds and shows its folder note. The folder note is found the way your folder-notes plugin is set up, or as a note inside or beside the folder. [04 Virtual folder note](<./demo-vault/04 Virtual folder note.md>)
-- **A folder map** that lists the whole folder, marks the note you are on and where each button of the bar would take you, and can be pinned to the side panel. A popover on desktop and a sheet on mobile. [05 Folder map](<./demo-vault/05 Folder map.md>)
-- **Scroll past the edge** to open the next item, or past the top to open the previous one, if you turn it on. A labelled strip shows how far to go and what opens, a fling that reaches the end never carries you on, and pausing or scrolling back cancels. On a touch screen it is a pull, released to open. [06 Scroll past the edge](<./demo-vault/06 Scroll past the edge.md>)
-- **Delete and go to next**: a command that deletes the current file and opens the next item of its folder, or the previous one after the last, instead of going back to the last note you opened. It asks first and uses the trash the way your Obsidian settings say. [07 Delete and go to next](<./demo-vault/07 Delete and go to next.md>)
+### Folder navigation
 
-Every setting is listed in [02 Settings](<./demo-vault/02 Settings.md>).
+A folder of notes is often meant to be read in order: the chapters of a book, the lessons of a course, the days of a trip. Every step is a command you can bind a hotkey to: previous and next, first and last, a page up or down, up to the parent folder and into a subfolder. The **Delete and go to next** command deletes the current file and opens the next item, through Obsidian's own prompt and trash settings.
+
+More: [Folder navigation](https://mnaoumov.dev/obsidian-sibling-notes/guides/folder-navigation/), [Delete and go to next](https://mnaoumov.dev/obsidian-sibling-notes/guides/delete-and-go-to-next/)
+
+### Navigator bar
+
+A bar above the note and another below it carry every step as a button, with the position between Previous and Next, in Live Preview, Source mode and Reading view. A mod-click or a middle click opens the step in a new tab, and either bar can be hidden.
+
+<!-- markdownlint-disable MD033 -->
+
+<a href="https://github.com/mnaoumov/obsidian-sibling-notes/blob/HEAD/images/screenshots/screenshot-desktop-4.png"><img src="images/screenshots/screenshot-desktop-4.png" alt="Pin the map to the side panel, and a bar below the note" width="600"></a>
+
+<!-- markdownlint-enable MD033 -->
+
+More: [Navigator bar](https://mnaoumov.dev/obsidian-sibling-notes/guides/navigator-bar/)
+
+### Virtual folder note
+
+Landing on a subfolder opens a view, not a file, that lists what the folder holds and shows its folder note. The folder note is found the way your folder-notes plugin is set up, or as a note inside or beside the folder.
+
+<!-- markdownlint-disable MD033 -->
+
+<a href="https://github.com/mnaoumov/obsidian-sibling-notes/blob/HEAD/images/screenshots/screenshot-desktop-3.png"><img src="images/screenshots/screenshot-desktop-3.png" alt="A subfolder opens as a view of what it holds" width="600"></a>
+
+<!-- markdownlint-enable MD033 -->
+
+More: [Virtual folder note](https://mnaoumov.dev/obsidian-sibling-notes/guides/virtual-folder-note/)
+
+### Folder map
+
+The map lists the whole folder, marks the note you are on, and marks where each button of the bar would take you. It is a popover on desktop and a sheet on mobile, and it can be pinned to the side panel.
+
+<!-- markdownlint-disable MD033 -->
+
+<a href="https://github.com/mnaoumov/obsidian-sibling-notes/blob/HEAD/images/screenshots/screenshot-desktop-2.png"><img src="images/screenshots/screenshot-desktop-2.png" alt="The folder map shows where each button goes" width="600"></a>
+
+<!-- markdownlint-enable MD033 -->
+
+More: [Folder map](https://mnaoumov.dev/obsidian-sibling-notes/guides/folder-map/)
+
+### Scroll past the edge
+
+Keep scrolling past the bottom to open the next item, or past the top to open the previous one, once you turn it on. A labelled strip shows how far to go and what opens, a fling that reaches the end never carries you on, and on a touch screen it is a pull released to open.
+
+More: [Scroll past the edge](https://mnaoumov.dev/obsidian-sibling-notes/guides/scroll-past-the-edge/)
+
+## Documentation
+
+- [Documentation](https://mnaoumov.dev/obsidian-sibling-notes/): the demo vault as a website, one guide per feature.
+- [Settings](https://mnaoumov.dev/obsidian-sibling-notes/guides/settings/): every setting.
+- [Screenshots](https://github.com/mnaoumov/obsidian-sibling-notes/tree/HEAD/images/screenshots): desktop and mobile.
+- [Debugging](https://mnaoumov.dev/obsidian-lib/guides/debugging/): debug messages for this plugin (id: `sibling-notes`) are hidden by default.
+- [Changelog](https://github.com/mnaoumov/obsidian-sibling-notes/blob/HEAD/CHANGELOG.md)
+- [Contributing](https://github.com/mnaoumov/obsidian-sibling-notes/blob/HEAD/CONTRIBUTING.md)
+- [Beta versions](https://github.com/mnaoumov/obsidian-sibling-notes/releases): install the latest beta with [BRAT](https://community.obsidian.md/plugins/obsidian42-brat), by clicking [Install via BRAT](https://intradeus.github.io/http-protocol-redirector?r=obsidian://brat?plugin=https://github.com/mnaoumov/obsidian-sibling-notes).
 
 ## See also
 
@@ -77,32 +112,6 @@ Every setting is listed in [02 Settings](<./demo-vault/02 Settings.md>).
 Sorting verified on 2026-10-27: `Neighbouring Files` 1.2.3 reads the File explorer's selected name/date sort mode and sorts the folder's files itself. It does not read custom orders supplied by plugins that patch `getSortedFolderItems`; `Sibling Notes` reads that method's result. See the [upstream navigator source](https://github.com/FabianUntermoser/obsidian-neighbouring-files-plugin/blob/1.2.3/src/NeighbouringFileNavigator.ts).
 
 Last searched for similar plugins on 2026-11-22.
-
-## Installation
-
-The plugin is available in [the official Community Plugins repository](https://community.obsidian.md/plugins/sibling-notes).
-
-### Beta versions
-
-To install the latest beta release of this plugin (regardless if it is available in [the official Community Plugins repository](https://community.obsidian.md) or not), follow these steps:
-
-1. Ensure you have the [BRAT plugin](https://community.obsidian.md/plugins/obsidian42-brat) installed and enabled.
-2. Click [Install via BRAT](https://intradeus.github.io/http-protocol-redirector?r=obsidian://brat?plugin=https://github.com/mnaoumov/obsidian-sibling-notes).
-3. An Obsidian pop-up window should appear. In the window, click the `Add plugin` button once and wait a few seconds for the plugin to install.
-
-## Debugging
-
-By default, debug messages for this plugin (id: `sibling-notes`) are hidden.
-
-If you need to enable them, refer to the [documentation](https://mnaoumov.dev/obsidian-lib/guides/debugging/).
-
-## Changelog
-
-All notable changes to this project will be documented in the [CHANGELOG](./CHANGELOG.md).
-
-## Contributing
-
-Contributions are welcome — see [CONTRIBUTING](./CONTRIBUTING.md) to get set up.
 
 ## Support
 
