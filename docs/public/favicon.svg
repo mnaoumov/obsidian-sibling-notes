@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Sibling Notes">
+  <defs>
+    <linearGradient id="ob-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#9b6bff"/>
+      <stop offset="1" stop-color="#5b2bc4"/>
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="30" height="30" rx="7" fill="url(#ob-bg)"/>
+  <g fill="#fff" fill-opacity=".16" stroke="#fff" stroke-width="1.6" stroke-linejoin="round">
+    <rect x="5" y="8" width="7" height="16" rx="1.5"/>
+    <rect x="12.5" y="6" width="7" height="20" rx="1.5" fill-opacity=".35"/>
+    <rect x="20" y="8" width="7" height="16" rx="1.5"/>
+  </g>
+  <g fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M9.5 13.5l-2 2.5 2 2.5"/>
+    <path d="M22.5 13.5l2 2.5-2 2.5"/>
+  </g>
+</svg>
