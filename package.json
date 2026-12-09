@@ -64,7 +64,7 @@
     "@astrojs/markdown-satteri": "^0.4.10",
     "@astrojs/starlight": "^0.43.2",
     "@commitlint/cli": "^21.3.0",
-    "@mnaoumov/obsidian-dev-toolkit": "^14.0.0",
+    "@mnaoumov/obsidian-dev-toolkit": "^14.1.0",
     "@mnaoumov/obsidian-lib": "^13.1.0",
     "@mnaoumov/typescript-dev-toolkit": "^13.3.0",
     "@mnaoumov/typescript-lib": "^4.1.0",
