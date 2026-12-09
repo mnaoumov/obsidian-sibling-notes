@@ -93,7 +93,7 @@ More: [Scroll past the edge](https://mnaoumov.dev/obsidian-sibling-notes/guides/
 
 | Plugin | Features | How `Sibling Notes` differs |
 | --- | --- | --- |
-| [`Article Navigator`](https://community.obsidian.md/plugins/article-navigator) | Previous/next/see-also links from frontmatter properties; inline cards or floating buttons; reciprocal links kept in sync | Same previous/next-bar goal; the sequence is the folder's File explorer order, with no properties to fill in |
+| [`Article Navigator`](https://community.obsidian.md/plugins/article-navigator) | Previous/next/see-also links from properties (the YAML frontmatter at the top of the note); inline cards or floating buttons; reciprocal links kept in sync | Same previous/next-bar goal; the sequence is the folder's File explorer order, with no properties to fill in |
 | [`Book Simulator`](https://github.com/tu2-atmanand/obsidian-book-simulator) | Unlisted; continuous folder/subfolder book; folder browser | Same folder-reading goal; one editable note at a time instead of one joined view |
 | [`Continuous Mode`](https://community.obsidian.md/plugins/continuous-mode) | Continuous tab-group/folder reading; Scrivenings-style view | Same folder-reading goal; one editable note at a time instead of one joined view |
 | [`Current Folder Notes`](https://community.obsidian.md/plugins/current-folder-notes-pamphlet) | Side pane listing the current folder's notes; title filters; chapter-number sort; headings outline | Same folder-listing goal as its pane; adds previous/next bars and commands; follows File explorer order |
