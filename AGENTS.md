@@ -46,7 +46,7 @@ The repo was generated on 2026-10-17 with `create-obsidian-plugin` (preset `all-
 - `labelScreenshot` draws its caption over the bottom of the frame, so `reserveCaptionBand` lays the app out above the band. The status bar, the phone's `.mobile-navbar` and the bottom sheet are fixed to the viewport, so each is lifted on its own. The band is in the frame's pixels, which on the phone are device pixels, so it is divided by `devicePixelRatio` there.
 - The settings tab keeps the scroll it had when last open, so the stage scrolls it to the top.
 
-**Released and listed.** `1.0.0` was released on 2026-10-18 from the public repo `mnaoumov/obsidian-sibling-notes`, and the same day it was submitted to the community directory and published there with the id `sibling-notes`: <https://community.obsidian.md/plugins/sibling-notes>. Releases go through `npm run version`, which runs every gate and all four integration legs before it commits, tags and publishes.
+**Released and listed.** `1.0.0` was released on 2026-10-18 from the public repo `mnaoumov/obsidian-sibling-notes`, and the same day it was submitted to the community directory and published there with the id `sibling-notes`: <https://community.obsidian.md/plugins/sibling-notes>. Releases go through `npm run release`, which runs every gate and all four integration legs before it commits, tags and publishes.
 
 ## Design
 
