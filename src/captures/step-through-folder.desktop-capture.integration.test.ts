@@ -104,7 +104,8 @@ beforeAll(async () => {
       });
 
       // Each note opens with its own `# H1`, so the inline title would print every name twice.
-      app.vault.setConfig('showInlineTitle', false);
+      // Set through the harness rather than `vault.setConfig`, so a late `vault.reloadConfig` cannot undo it.
+      await lib.useVaultConfig({ values: { showInlineTitle: false } });
       app.workspace.rightSplit.collapse();
       activeDocument.querySelector<HTMLElement>(':scope .status-bar')?.setCssStyles({ display: 'none' });
     },

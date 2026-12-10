@@ -201,7 +201,8 @@ describe('navigator bar', () => {
         await clickTopBarToggle();
       }
       await evalInObsidian({
-        async callback({ app, folder }): Promise<void> {
+        async callback({ app, folder, lib: { getVaultConfigOverride } }): Promise<void> {
+          await getVaultConfigOverride()?.restore();
           const folderFile = app.vault.getFolderByPath(folder);
           if (folderFile) {
             await app.fileManager.trashFile(folderFile);
@@ -214,8 +215,10 @@ describe('navigator bar', () => {
 
     async function setConfig(name: ConfigItem, value: boolean | string): Promise<void> {
       await evalInObsidian({
-        callback({ app, name: configName, value: configValue }): void {
-          app.vault.setConfig(configName, configValue);
+        async callback({ lib: { useVaultConfig }, name: configName, value: configValue }): Promise<void> {
+          // Through the harness, so a late `vault.reloadConfig` cannot undo it. Installing an override restores the one
+          // Installed before it, and the test's `finally` restores the last one.
+          await useVaultConfig({ values: { [configName]: configValue } });
         },
         input: { name, value },
         vaultPath
