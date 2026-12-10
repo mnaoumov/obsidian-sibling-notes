@@ -27,6 +27,7 @@ import {
   VirtualFolderNoteView
 } from '../virtual-folder-note/virtual-folder-note-view.ts';
 import {
+  NEW_GESTURE_GAP_IN_MILLISECONDS,
   OverscrollGesture,
   OverscrollUpdateKind,
   PULL_PAUSE_IN_MILLISECONDS
@@ -87,6 +88,10 @@ const PERCENT = 100;
  * It listens on the whole document, in every window, and acts on the Markdown view or virtual folder note the
  * wheel or the finger is over. Only the view's own scroller counts: a wheel over anything inside it that scrolls
  * on its own, such as a code block or an embed with a height of its own, never pulls.
+ *
+ * The wheel listener is passive, so scrolling never waits for the main thread. A pull at the edge cancels nothing:
+ * only the momentum after a pull opens its item is swallowed. So the listener turns cancelable when a pull opens its
+ * item, and passive again once the wheel pauses.
  */
 export class OverscrollComponent extends ComponentEx {
   private readonly app: App;
@@ -94,8 +99,11 @@ export class OverscrollComponent extends ComponentEx {
   private readonly gesture = new OverscrollGesture();
   private readonly getSettings: () => OverscrollSettings;
   private readonly indicator = new OverscrollIndicator();
+  private isWheelCancelable = false;
   private pauseTimeoutId: null | number = null;
   private readonly siblingNavigator: SiblingNavigator;
+  private readonly wheelDocuments = new Set<Document>();
+  private wheelSwallowTimeoutId: null | number = null;
 
   public constructor(params: OverscrollComponentConstructorParams) {
     super();
@@ -112,6 +120,9 @@ export class OverscrollComponent extends ComponentEx {
     });
     this.register(() => {
       this.clearPauseTimeout();
+      this.clearWheelSwallowTimeout();
+      // The documents' own cleanups have removed the listener, so a later load registers it passive again.
+      this.isWheelCancelable = false;
       this.indicator.hide();
     });
   }
@@ -150,6 +161,14 @@ export class OverscrollComponent extends ComponentEx {
     }
     window.clearTimeout(this.pauseTimeoutId);
     this.pauseTimeoutId = null;
+  }
+
+  private clearWheelSwallowTimeout(): void {
+    if (this.wheelSwallowTimeoutId === null) {
+      return;
+    }
+    window.clearTimeout(this.wheelSwallowTimeoutId);
+    this.wheelSwallowTimeoutId = null;
   }
 
   private findContext(target: EventTarget | null): null | ScrollContext {
@@ -241,8 +260,13 @@ export class OverscrollComponent extends ComponentEx {
       time: Date.now()
     });
     if (update.kind === OverscrollUpdateKind.Swallow) {
+      // The listener is cancelable here: the commit made it so, and it stays so while the momentum lasts.
       wheelEvent.preventDefault();
+      this.keepWheelCancelable();
       return;
+    }
+    if (update.kind === OverscrollUpdateKind.Commit) {
+      this.keepWheelCancelable();
     }
     this.applyUpdate(context, item, update, false);
 
@@ -255,10 +279,20 @@ export class OverscrollComponent extends ComponentEx {
     }
   }
 
+  /**
+   * Makes the wheel listener cancelable until the wheel pauses for a new gesture's gap, which ends the momentum the
+   * gesture swallows.
+   */
+  private keepWheelCancelable(): void {
+    this.setWheelCancelable(true);
+    this.clearWheelSwallowTimeout();
+    this.wheelSwallowTimeoutId = window.setTimeout(() => {
+      this.wheelSwallowTimeoutId = null;
+      this.setWheelCancelable(false);
+    }, NEW_GESTURE_GAP_IN_MILLISECONDS);
+  }
+
   private listenOnDocument(doc: Document): () => void {
-    const onWheel = (wheelEvent: WheelEvent): void => {
-      this.handleWheel(wheelEvent);
-    };
     const onTouchStart = (touchEvent: TouchEvent): void => {
       this.handleTouchStart(touchEvent);
     };
@@ -268,19 +302,25 @@ export class OverscrollComponent extends ComponentEx {
     const onTouchEnd = (): void => {
       this.handleTouchEnd();
     };
-    doc.addEventListener('wheel', onWheel, { capture: true, passive: false });
+    this.wheelDocuments.add(doc);
+    doc.addEventListener('wheel', this.onWheel, { capture: true, passive: !this.isWheelCancelable });
     doc.addEventListener('touchstart', onTouchStart, { capture: true, passive: true });
     doc.addEventListener('touchmove', onTouchMove, { capture: true, passive: true });
     doc.addEventListener('touchend', onTouchEnd, { capture: true, passive: true });
     doc.addEventListener('touchcancel', onTouchEnd, { capture: true, passive: true });
     return () => {
-      doc.removeEventListener('wheel', onWheel, { capture: true });
+      this.wheelDocuments.delete(doc);
+      doc.removeEventListener('wheel', this.onWheel, { capture: true });
       doc.removeEventListener('touchstart', onTouchStart, { capture: true });
       doc.removeEventListener('touchmove', onTouchMove, { capture: true });
       doc.removeEventListener('touchend', onTouchEnd, { capture: true });
       doc.removeEventListener('touchcancel', onTouchEnd, { capture: true });
     };
   }
+
+  private readonly onWheel = (wheelEvent: WheelEvent): void => {
+    this.handleWheel(wheelEvent);
+  };
 
   /**
    * Opens the item a pull reached. Going back lands at the end of the previous item, so reading backwards is
@@ -294,6 +334,23 @@ export class OverscrollComponent extends ComponentEx {
     await this.siblingNavigator.navigate(action, { item, leaf });
     if (action === NavigationAction.Previous) {
       await scrollToEnd(leaf);
+    }
+  }
+
+  /**
+   * Re-registers the wheel listener in every listened document, cancelable or passive. A listener is identified by
+   * its type, callback and capture, so the callback is removed before it is added again with the other option.
+   *
+   * @param isCancelable - Whether the listener may cancel the events.
+   */
+  private setWheelCancelable(isCancelable: boolean): void {
+    if (this.isWheelCancelable === isCancelable) {
+      return;
+    }
+    this.isWheelCancelable = isCancelable;
+    for (const doc of this.wheelDocuments) {
+      doc.removeEventListener('wheel', this.onWheel, { capture: true });
+      doc.addEventListener('wheel', this.onWheel, { capture: true, passive: !isCancelable });
     }
   }
 }

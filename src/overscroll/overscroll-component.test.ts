@@ -218,6 +218,65 @@ describe('OverscrollComponent', () => {
     expect(wheel(editorScrollerEl, NOTCH).defaultPrevented).toBe(true);
   });
 
+  it('listens to the wheel passively, and as a cancelable listener only while it swallows the momentum after it opens an item', () => {
+    const addSpy = vi.spyOn(activeDocument, 'addEventListener');
+    const removeSpy = vi.spyOn(activeDocument, 'removeEventListener');
+    function getWheelPassiveOptions(): unknown[] {
+      return addSpy.mock.calls.filter(([type]) => type === 'wheel').map(([, , options]) => (options as AddEventListenerOptions).passive);
+    }
+
+    const { editorMetrics, editorScrollerEl } = openMarkdownView();
+    editorMetrics.scrollHeight = CLIENT_HEIGHT * 2;
+    editorMetrics.scrollTop = CLIENT_HEIGHT / 2;
+    const middleWheel = wheel(editorScrollerEl, NOTCH);
+    expect(middleWheel.defaultPrevented).toBe(false);
+    editorMetrics.scrollTop = CLIENT_HEIGHT;
+    pause();
+    expect(wheel(editorScrollerEl, NOTCH).defaultPrevented).toBe(false);
+    expect(getWheelPassiveOptions()).toEqual([]);
+
+    pause(MOMENTUM_INTERVAL_IN_MILLISECONDS);
+    wheel(editorScrollerEl, NOTCH);
+    expect(getWheelPassiveOptions()).toEqual([false]);
+    expect(removeSpy.mock.calls.map(([type]) => type)).toEqual(['wheel']);
+
+    pause(NEW_GESTURE_GAP_IN_MILLISECONDS - 1);
+    expect(wheel(editorScrollerEl, NOTCH).defaultPrevented).toBe(true);
+    pause(NEW_GESTURE_GAP_IN_MILLISECONDS - 1);
+    expect(getWheelPassiveOptions()).toEqual([false]);
+    pause(1);
+    expect(getWheelPassiveOptions()).toEqual([false, true]);
+  });
+
+  it('registers the wheel listener in a window opened while it swallows as cancelable', async () => {
+    fixture.mockApp.workspace.setLayoutReady__();
+    await vi.runAllTimersAsync();
+    const { editorScrollerEl } = openMarkdownView();
+    wheel(editorScrollerEl, NOTCH * 2);
+
+    const otherWindowDocument = activeDocument.implementation.createHTMLDocument();
+    const addSpy = vi.spyOn(otherWindowDocument, 'addEventListener');
+    const otherWindow = { document: otherWindowDocument };
+    fixture.app.workspace.trigger('window-open', { win: otherWindow }, otherWindow);
+    expect(addSpy.mock.calls.find(([type]) => type === 'wheel')?.[2]).toEqual({ capture: true, passive: false });
+
+    pause();
+    expect(addSpy.mock.calls.filter(([type]) => type === 'wheel').map(([, , options]) => options)).toEqual([
+      { capture: true, passive: false },
+      { capture: true, passive: true }
+    ]);
+    fixture.app.workspace.trigger('window-close', { win: otherWindow }, otherWindow);
+  });
+
+  it('listens passively again when it is loaded after being unloaded mid-swallow', () => {
+    const { editorScrollerEl } = openMarkdownView();
+    wheel(editorScrollerEl, NOTCH * 2);
+    fixture.component.unload();
+    const addSpy = vi.spyOn(activeDocument, 'addEventListener');
+    fixture.component.load();
+    expect(addSpy.mock.calls.find(([type]) => type === 'wheel')?.[2]).toEqual({ capture: true, passive: true });
+  });
+
   it('pulls past the top to the previous item only when both edges pull, and lands at its end', async () => {
     const { editorMetrics, editorScrollerEl, view } = openMarkdownView();
     editorMetrics.scrollHeight = CLIENT_HEIGHT * 2;
