@@ -45,8 +45,13 @@ describe('getFolderSequence', () => {
     return items.map((item) => item.path);
   }
 
-  function setLeaves(views: object[]): void {
-    vi.spyOn(app.workspace, 'getLeavesOfType').mockReturnValue(castTo<WorkspaceLeaf[]>(views.map((view) => ({ view }))));
+  function setLeaves(views: object[], isDeferred = false): void {
+    // The File explorer is a core view, so the registry answers for its type whether or not a leaf of it is loaded.
+    vi.spyOn(app.viewRegistry, 'getViewCreatorByType').mockReturnValue(vi.fn());
+    vi.spyOn(app.workspace, 'getLeavesOfType').mockReturnValue(castTo<WorkspaceLeaf[]>(views.map((view) => ({
+      isDeferred,
+      view: { ...view, getViewType: (): string => 'file-explorer' }
+    }))));
   }
 
   it('falls back to name order, folders first, when the File explorer is disabled', () => {
@@ -62,7 +67,7 @@ describe('getFolderSequence', () => {
   });
 
   it('falls back to name order while the File explorer view is deferred', () => {
-    setLeaves([{}]);
+    setLeaves([{}], true);
     expect(getPaths(getFolderSequence(app.asOriginalType__(), folder))[0]).toBe('d/sub');
   });
 

@@ -201,7 +201,8 @@ describe('SiblingNavigator', () => {
     vi.mocked(fixture.app.workspace.getLeavesOfType).mockReturnValue([
       castTo<WorkspaceLeaf>({
         view: {
-          getSortedFolderItems: (folder: TFolderOriginal) => folder.children.filter((item) => item.path !== hiddenPath).map((file) => ({ file }))
+          getSortedFolderItems: (folder: TFolderOriginal) => folder.children.filter((item) => item.path !== hiddenPath).map((file) => ({ file })),
+          getViewType: (): string => 'file-explorer'
         }
       })
     ]);
@@ -229,7 +230,8 @@ describe('SiblingNavigator', () => {
     vi.mocked(fixture.app.workspace.getLeavesOfType).mockReturnValue([
       castTo<WorkspaceLeaf>({
         view: {
-          getSortedFolderItems: (folder: TFolderOriginal) => folder.children.filter((item) => item.path === onlyPath).map((file) => ({ file }))
+          getSortedFolderItems: (folder: TFolderOriginal) => folder.children.filter((item) => item.path === onlyPath).map((file) => ({ file })),
+          getViewType: (): string => 'file-explorer'
         }
       })
     ]);
@@ -265,6 +267,8 @@ function createFixture(): Fixture {
   vi.spyOn(app.workspace, 'getActiveFile').mockImplementation(() => activeFile);
   vi.spyOn(app.workspace, 'getActiveViewOfType').mockImplementation(() => activeFolderView);
   vi.spyOn(app.workspace, 'getLeavesOfType').mockReturnValue([]);
+  // The File explorer is a core view, so the registry answers for its type.
+  vi.spyOn(app.viewRegistry, 'getViewCreatorByType').mockReturnValue(vi.fn());
   const openFile = vi.fn(() => noopAsync());
   const setViewState = vi.fn(() => noopAsync());
   vi.spyOn(app.workspace, 'getLeaf').mockReturnValue(castTo<WorkspaceLeaf>({ openFile, setViewState }));

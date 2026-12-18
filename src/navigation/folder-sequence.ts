@@ -1,11 +1,11 @@
 import type { FileExplorerView } from '@obsidian-typings/obsidian-public-latest';
 import type {
   App,
-  TAbstractFile,
-  View
+  TAbstractFile
 } from 'obsidian';
 
 import { MARKDOWN_FILE_EXTENSION } from '@mnaoumov/obsidian-lib/file-system';
+import { getLoadedViewOfType } from '@mnaoumov/obsidian-lib/view-of-type';
 import { ViewType } from '@obsidian-typings/obsidian-public-latest/implementations';
 import {
   TFile,
@@ -25,8 +25,7 @@ const NAME_COLLATOR = new Intl.Collator(undefined, { numeric: true, sensitivity:
  * @returns The view, or `null` when the File explorer is disabled or its view is still deferred.
  */
 export function getFileExplorerView(app: App): FileExplorerView | null {
-  const view = app.workspace.getLeavesOfType(ViewType.FileExplorer)[0]?.view;
-  return view && isFileExplorerView(view) ? view : null;
+  return getLoadedViewOfType(app, ViewType.FileExplorer);
 }
 
 /**
@@ -72,14 +71,4 @@ export function sortByName(items: readonly TAbstractFile[]): TAbstractFile[] {
     }
     return NAME_COLLATOR.compare(a.name, b.name);
   });
-}
-
-/**
- * Tells a loaded File explorer view from a deferred one, which cannot sort anything yet.
- *
- * @param view - The view of a `file-explorer` leaf.
- * @returns Whether the view is loaded.
- */
-function isFileExplorerView(view: View): view is FileExplorerView {
-  return 'getSortedFolderItems' in view;
 }

@@ -16,11 +16,6 @@ import {
 // Platform-specific beyond driving the File explorer's order.
 // Isolation: `npx vitest run --project integration-tests:desktop src/navigation/delete-and-go-to-next.desktop.integration.test.ts`.
 
-interface DeletionConfig {
-  readonly promptDelete: unknown;
-  readonly trashOption: unknown;
-}
-
 interface ReadActivePathParams extends CommonArguments {
   readonly viewType: string;
 }
@@ -82,12 +77,12 @@ describe('delete and go to next command', () => {
         expect(doesExist).toBe(false);
       }
 
-      const originalConfig = await evalInObsidian({
-        async callback({ app, folder }): Promise<DeletionConfig> {
-          const config = { promptDelete: app.vault.getConfig('promptDelete'), trashOption: app.vault.getConfig('trashOption') };
-          // No dialog to click, and a permanent delete, so the temporary vault leaves nothing in the system trash.
-          app.vault.setConfig('promptDelete', false);
-          app.vault.setConfig('trashOption', 'none');
+      await evalInObsidian({
+        async callback({ app, folder, lib: { useVaultConfig } }): Promise<void> {
+          // No dialog to click, and a permanent delete, so the temporary vault leaves nothing in the system trash. Set
+          // Through the harness rather than `vault.setConfig`, so a late `vault.reloadConfig` cannot undo it, and the
+          // `finally` below puts back the values the vault was found with.
+          await useVaultConfig({ values: { promptDelete: false, trashOption: 'none' } });
 
           await app.vault.createFolder(folder);
           for (const name of ['a', 'b', 'c']) {
@@ -106,7 +101,6 @@ describe('delete and go to next command', () => {
             throw new Error('No file b.md.');
           }
           await app.workspace.getLeaf(false).openFile(file);
-          return config;
         },
         input: { folder: FOLDER },
         vaultPath
@@ -119,15 +113,14 @@ describe('delete and go to next command', () => {
         await deleteAndExpect(`${FOLDER}/a.md`, FOLDER);
       } finally {
         await evalInObsidian({
-          async callback({ app, config, folder }): Promise<void> {
-            app.vault.setConfig('promptDelete', config.promptDelete);
-            app.vault.setConfig('trashOption', config.trashOption);
+          async callback({ app, folder, lib: { getVaultConfigOverride } }): Promise<void> {
+            await getVaultConfigOverride()?.restore();
             const folderFile = app.vault.getFolderByPath(folder);
             if (folderFile) {
               await app.fileManager.trashFile(folderFile);
             }
           },
-          input: { config: originalConfig, folder: FOLDER },
+          input: { folder: FOLDER },
           vaultPath
         });
       }

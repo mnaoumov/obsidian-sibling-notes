@@ -109,6 +109,10 @@ class FileExplorerViewStub {
     return [];
   }
 
+  public getViewType(): string {
+    return ViewType.FileExplorer;
+  }
+
   public sort(): void {
     this.getSortedFolderItems();
   }
@@ -604,6 +608,8 @@ describe('NavigatorBarComponent', () => {
     const explorerLeaves: WorkspaceLeaf[] = [];
     const markdownLeaves: WorkspaceLeaf[] = [];
     const virtualLeaves: WorkspaceLeaf[] = [];
+    // The File explorer is a core view, so the registry answers for its type.
+    vi.spyOn(originalApp.viewRegistry, 'getViewCreatorByType').mockReturnValue(vi.fn());
     vi.spyOn(originalApp.workspace, 'getLeavesOfType').mockImplementation((viewType) => {
       switch (viewType) {
         case ViewType.FileExplorer: {
