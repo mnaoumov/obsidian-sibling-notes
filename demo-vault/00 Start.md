@@ -1,8 +1,20 @@
 # Start here
 
+%% docs-site: vault-only %%
+
 This is an [Obsidian](https://obsidian.md/) vault that documents the [Sibling Notes](https://github.com/mnaoumov/obsidian-sibling-notes/) plugin by demonstrating it. Every feature has a note that says what it does and why you would want it, and a button you can press to watch it happen.
 
+%% docs-site: end %%
+
+%% docs-site: site-only
+
+[Sibling Notes](https://github.com/mnaoumov/obsidian-sibling-notes/) is an [Obsidian](https://obsidian.md/) plugin. Each guide here says what one feature does and why you would want it.
+
+%%
+
 Step through the notes of a folder in File explorer order, with a navigator bar above and below the note and a folder map.
+
+%% docs-site: vault-only %%
 
 ## Your first minute
 
@@ -19,6 +31,8 @@ await require('/demoSetup.ts').runNavigationCommand(app, 'go-to-next');
 `Chapter 2` should now be open: it is the item after `Chapter 1` in the File explorer. That is the plugin's `Go to the next item in the folder` command, the same thing you get from `Sibling Notes: Go to the next item in the folder` in the Command Palette (`Ctrl+P` / `Cmd+P`).
 
 Every button in this vault also states its **manual equivalent**, so you learn the real steps rather than depending on the buttons.
+
+%% docs-site: end %%
 
 ## Features
 
