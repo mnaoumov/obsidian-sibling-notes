@@ -1,5 +1,38 @@
 # CHANGELOG
 
+## 1.4.0
+
+This release has 1 new feature, 1 fix, 1 improvement and 14 documentation changes. 11 maintenance commits (tests, build, CI, refactoring, dependencies) are not listed.
+
+### New
+
+- **settings:** link the update notice straight to the repository changelog
+
+### Fixed
+
+- **navigator-bar:** keep the bottom bar under the last line on Obsidian 1.16
+
+### Improved
+
+- **overscroll:** listen to the wheel passively except while swallowing momentum
+
+### Documentation
+
+- **agents:** note the CI release and its toolkit preflight
+- say properties instead of frontmatter in the README
+- rewrite the README for its four audiences
+- record the hero film of stepping through a folder
+- build the documentation site from the demo vault
+- mark the package name as code
+- name the dependency check in the gate
+- **readme:** add the missing comma to the Debugging section
+- write the remaining command names as code
+- write bare command names as code
+- write command names as one code span
+- **demo-vault:** show command names as code in the demo notices
+- say the Open demo vault command is desktop-only
+- record how the delete command waits for Obsidian's own reaction
+
 ## 1.3.0
 
 This release has 2 new features, 1 fix and 5 documentation changes. 8 maintenance commits (tests, build, CI, refactoring, dependencies) are not listed.
