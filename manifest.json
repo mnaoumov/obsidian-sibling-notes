@@ -1,7 +1,7 @@
 {
   "author": "mnaoumov",
   "authorUrl": "https://github.com/mnaoumov/",
-  "description": "Step through the notes of a folder in File explorer order, with a navigator bar above and below the note and a folder map.",
+  "description": "Steps through the notes of a folder in File explorer order, with a navigator bar above and below each note.",
   "fundingUrl": "https://www.buymeacoffee.com/mnaoumov",
   "id": "sibling-notes",
   "isDesktopOnly": false,
