@@ -73,7 +73,7 @@ This release has 1 fix and 3 documentation changes. 5 maintenance commits (tests
 
 ### Fixed
 
-- \[BUG\] Plugin clutters up console output on every Obsidian reload (#1)
+- \[BUG\] Plugin clutters up console output on every Obsidian reload ([#1](https://github.com/mnaoumov/obsidian-sibling-notes/issues/1))
 
 ### Documentation
 
