@@ -58,6 +58,7 @@
     "eslint": "$eslint",
     "glob": "^15.0.8",
     "katex": "^0.19.1",
+    "parse5": "^8.1.1",
     "typescript": "$typescript"
   },
   "devDependencies": {
