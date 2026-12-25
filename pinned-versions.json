@@ -71,13 +71,6 @@
       "check": "node -e \"const fs=require('node:fs');process.stdout.write(JSON.parse(fs.readFileSync('node_modules/@mnaoumov/obsidian-lib/package.json','utf8')).peerDependencies['obsidian-integration-testing'])\"",
       "expect": "^18.1.0",
       "manualCheck": "Lift together with the obsidian-lib hold: obsidian-lib 14 admits obsidian-integration-testing 19."
-    },
-    "dprint": {
-      "section": "devDependencies",
-      "why": "Holds dprint below 0.67.1, the release GHSA-fxr8-mv7q-6p94 (critical, 2026-12-21) reports malware in: its @dprint/darwin-x64 0.67.1 binary, which npm has since removed, so 0.67.1 no longer installs on macOS x64 and npm audit fails every tree that resolves it, with no patched version. dprint pins every platform binary at its own version, so the whole dprint package stays on 0.66.3, the release before. Exact so that the dependency update leaves it alone and this entry is what re-examines it; this plugin declares it itself because its format scripts run the dprint CLI.",
-      "check": "npm view dprint version",
-      "expect": "0.67.1",
-      "manualCheck": "A newer dprint means: check that GHSA-fxr8-mv7q-6p94 and any later advisory leave it out (`npm view @dprint/darwin-x64@<version>` resolves and `npm audit` passes on it), then move this dependency to a caret on it, drop this entry, and re-run `npm run format:check`."
     }
   }
 }
