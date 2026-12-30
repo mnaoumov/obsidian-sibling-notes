@@ -1,5 +1,25 @@
 # CHANGELOG
 
+## 1.5.0
+
+This release has 1 new feature, 4 fixes and 2 documentation changes. 11 maintenance commits (tests, build, CI, refactoring, dependencies) are not listed.
+
+### New
+
+- **commands:** add `Request a feature` and `Start a discussion`
+
+### Fixed
+
+- **folder-map:** keep the listed items in place when nothing changed
+- **settings:** never save the defaults over settings that could not be read
+- **notices:** keep plugin notices until read, close update notice on any button
+- **manifest:** give manifest.json the README's one-line description
+
+### Documentation
+
+- add .env.example with every key of .env
+- **changelog:** link issue references
+
 ## 1.4.0
 
 This release has 1 new feature, 1 fix, 1 improvement and 14 documentation changes. 11 maintenance commits (tests, build, CI, refactoring, dependencies) are not listed.
