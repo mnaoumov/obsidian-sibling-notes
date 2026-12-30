@@ -69,8 +69,12 @@ describe('virtual folder note', () => {
 
     async function openFolder(folderPath: string): Promise<void> {
       await evalInObsidian({
-        async callback({ app, folderPath: path, viewType }): Promise<void> {
-          await app.workspace.getLeaf(false).setViewState({ active: true, state: { folderPath: path }, type: viewType });
+        async callback({ app, folderPath: path, lib: { waitUntil }, viewType }): Promise<void> {
+          const leaf = app.workspace.getLeaf(false);
+          // A leaf ignores `setViewState` while it is still working on the previous one, and the active file changes
+          // Before that work ends.
+          await waitUntil({ predicate: () => !leaf.working, timeoutInMilliseconds: 5000 });
+          await leaf.setViewState({ active: true, state: { folderPath: path }, type: viewType });
         },
         input: { folderPath, viewType: VIRTUAL_FOLDER_NOTE_VIEW_TYPE },
         vaultPath
