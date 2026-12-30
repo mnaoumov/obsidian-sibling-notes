@@ -272,7 +272,7 @@ function readState({ app, obsidianModule }: CommonArguments): BarState {
 
   function getChildOrder(el: Element | null): string[] {
     return el
-      ? Array.from(el.children, (child) => child.instanceOf(HTMLElement) && child.matches(BAR_SELECTOR) ? `bar:${child.dataset['placement'] ?? ''}` : child.classList[0] ?? child.tagName)
+      ? Array.from(el.children, (child) => child instanceof HTMLElement && child.matches(BAR_SELECTOR) ? `bar:${child.dataset['placement'] ?? ''}` : child.classList[0] ?? child.tagName)
       : [];
   }
 

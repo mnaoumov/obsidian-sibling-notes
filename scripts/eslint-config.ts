@@ -1,12 +1,10 @@
-import type { Linter } from 'eslint';
-
 import { defineEslintConfigs } from '@mnaoumov/obsidian-dev-toolkit/linters/eslint-config';
 import {
   defineConfig,
   globalIgnores
 } from 'eslint/config';
 
-export const configs: Linter.Config[] = defineEslintConfigs({
+export const configs = defineEslintConfigs({
   customConfigs(context) {
     return defineConfig(
       globalIgnores([

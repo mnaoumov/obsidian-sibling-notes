@@ -397,7 +397,7 @@ function getItemName(item: TAbstractFile): string {
 function isInInnerScroller(target: EventTarget | null, scrollerEl: HTMLElement): boolean {
   // The context lookup has already found the target inside the scroller, so it is a node.
   const node = target as Node;
-  for (let el = node.instanceOf(HTMLElement) ? node : node.parentElement; el && el !== scrollerEl; el = el.parentElement) {
+  for (let el = node.nodeType === Node.ELEMENT_NODE ? node as Element : node.parentElement; el && el !== scrollerEl; el = el.parentElement) {
     if (el.scrollHeight <= el.clientHeight) {
       continue;
     }

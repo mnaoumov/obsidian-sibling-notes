@@ -1,5 +1,4 @@
 import type {
-  MarkdownEditView as MarkdownEditViewOriginal,
   MarkdownSubView,
   MarkdownView as MarkdownViewOriginal,
   TFile,
@@ -13,7 +12,6 @@ import { strictProxy } from '@mnaoumov/typescript-test-toolkit/strict-proxy';
 import { ViewType } from '@obsidian-typings/obsidian-public-latest/implementations';
 import {
   App,
-  MarkdownEditView,
   MarkdownView
 } from 'obsidian-test-mocks/obsidian';
 import {
@@ -96,9 +94,6 @@ interface WithCurrentMode {
 
 const BAR_SELECTOR = '.sibling-notes-navigator-bar';
 const REFRESH_DELAY_IN_MILLISECONDS = 50;
-const SCROLL_PAST_END_CSS_PROPERTY = '--sibling-notes-scroll-past-end';
-const SCROLL_PAST_END_HEIGHT = 300;
-const SCROLL_PAST_END_PADDING = `${String(SCROLL_PAST_END_HEIGHT)}px`;
 
 /**
  * Stands in for Obsidian's sort of the File explorer, which the component patches. Its `getSortedFolderItems` is
@@ -120,34 +115,25 @@ class FileExplorerViewStub {
 
 const ORIGINAL_EXPLORER_SORT = FileExplorerViewStub.prototype.sort;
 
-// Obsidian's own `MarkdownView.setMode` and `MarkdownEditView.updateBottomPadding`, which the test mocks do not
-// model: a mode switch makes the mode current, and the editor puts its scroll-past-end space on the content's
-// bottom padding.
+// Obsidian's own `MarkdownView.setMode`, which the test mocks do not model: a mode switch makes the mode current.
 async function setModeStub(this: MarkdownViewOriginal, mode: MarkdownSubView): Promise<void> {
   await noopAsync();
   castTo<WithCurrentMode>(this).currentMode = mode;
 }
 
-function updateBottomPaddingStub(this: MarkdownEditViewOriginal, height: number): void {
-  this.cm.contentDOM.setCssStyles({ paddingBottom: `${String(height)}px` });
-}
-
 describe('NavigatorBarComponent', () => {
   let fixture: Fixture;
-  const editViewPrototype = castTo<Record<string, unknown>>(MarkdownEditView.prototype);
   const markdownViewPrototype = castTo<Record<string, unknown>>(MarkdownView.prototype);
 
   beforeEach(() => {
     vi.useFakeTimers();
     markdownViewPrototype['setMode'] = setModeStub;
-    editViewPrototype['updateBottomPadding'] = updateBottomPaddingStub;
     fixture = createFixture();
   });
 
   afterEach(() => {
     fixture.component.unload();
     delete markdownViewPrototype['setMode'];
-    delete editViewPrototype['updateBottomPadding'];
     vi.useRealTimers();
   });
 
@@ -270,26 +256,11 @@ describe('NavigatorBarComponent', () => {
     expect(editor.onResize).toHaveBeenCalledTimes(1);
   });
 
-  it('moves the editor\'s scroll-past-end space below the bottom bar, so the bar stays right under the last line', () => {
-    const { editor, view } = openView();
-    loadAndRefresh();
-    // A second refresh must not stack a second patch, which would move the already-moved space again.
-    fixture.component.refresh();
-
-    view.editMode.updateBottomPadding(SCROLL_PAST_END_HEIGHT);
-
-    const bottom = editor.contentContainerEl.nextElementSibling;
-    expect(castTo<HTMLElement>(bottom).style.getPropertyValue(SCROLL_PAST_END_CSS_PROPERTY)).toBe(SCROLL_PAST_END_PADDING);
-    expect(editor.contentEl.style.paddingBottom).toBe('0px');
-  });
-
-  it('marks the editor\'s sizer for the stylesheet and patches nothing when the editor sets its space through CSS (1.16+)', () => {
-    delete editViewPrototype['updateBottomPadding'];
+  it('marks the editor\'s sizer for the stylesheet while a bar is in it', () => {
     const testView = openView();
     const { editor } = testView;
     loadAndRefresh();
 
-    expect(editViewPrototype['updateBottomPadding']).toBeUndefined();
     expect(editor.sizerEl.hasClass('sibling-notes-bottom-bar-in-editor')).toBe(true);
     expect(editor.sizerEl.hasClass('sibling-notes-navigator-bar-in-editor')).toBe(true);
 
@@ -313,20 +284,6 @@ describe('NavigatorBarComponent', () => {
     expect(editor.sizerEl.hasClass('sibling-notes-navigator-bar-in-editor')).toBe(false);
   });
 
-  it('leaves the scroll-past-end space on the content when the bottom bar is not in the editor', () => {
-    fixture.visibility = { showBottomBar: false, showTopBar: true };
-    const { editor, view } = openView();
-    loadAndRefresh();
-
-    view.editMode.updateBottomPadding(SCROLL_PAST_END_HEIGHT);
-    expect(editor.contentEl.style.paddingBottom).toBe(SCROLL_PAST_END_PADDING);
-
-    // A note with no bars at all, such as one opened since the last refresh, keeps it too.
-    const unseen = createTestView();
-    unseen.view.editMode.updateBottomPadding(SCROLL_PAST_END_HEIGHT);
-    expect(unseen.editor.contentEl.style.paddingBottom).toBe(SCROLL_PAST_END_PADDING);
-  });
-
   it('starts the header and the footer with the bars in Reading view, and re-measures both', () => {
     const testView = openView();
     showPreview(testView);
@@ -348,15 +305,12 @@ describe('NavigatorBarComponent', () => {
     const testView = openView();
     loadAndRefresh();
     const { editor, preview, view } = testView;
-    view.editMode.updateBottomPadding(SCROLL_PAST_END_HEIGHT);
 
     await view.setMode(view.previewMode);
     expect(getBars(editor.sizerEl)).toHaveLength(0);
     const bottom = castTo<HTMLElement>(preview.footerEl.firstElementChild);
     expect(getPlacement(preview.headerEl.firstElementChild)).toBe('top');
     expect(bottom.dataset['placement']).toBe('bottom');
-    // The editor's scroll-past-end space does not follow the bar into Reading view.
-    expect(bottom.style.getPropertyValue(SCROLL_PAST_END_CSS_PROPERTY)).toBe('');
 
     await view.setMode(view.editMode);
     expect(getPlacement(editor.sizerEl.firstElementChild)).toBe('top');
@@ -388,16 +342,14 @@ describe('NavigatorBarComponent', () => {
   });
 
   it('hides either bar per the settings in the editor, and clears the space it carried', () => {
-    const { editor, view } = openView();
+    const { editor } = openView();
     loadAndRefresh();
-    view.editMode.updateBottomPadding(SCROLL_PAST_END_HEIGHT);
     const bottom = castTo<HTMLElement>(editor.contentContainerEl.nextElementSibling);
     editor.onResize.mockClear();
 
     fixture.visibility = { showBottomBar: false, showTopBar: true };
     fixture.component.refresh();
     expect(bottom.parentElement).toBeNull();
-    expect(bottom.style.getPropertyValue(SCROLL_PAST_END_CSS_PROPERTY)).toBe('');
     expect(editor.onResize).toHaveBeenCalledTimes(1);
 
     // Already hidden: nothing moved, so the editor is not re-measured.
@@ -584,7 +536,6 @@ describe('NavigatorBarComponent', () => {
 
     expect(getBars(editor.sizerEl)).toHaveLength(0);
     expect(markdownViewPrototype['setMode']).toBe(setModeStub);
-    expect(editViewPrototype['updateBottomPadding']).toBe(updateBottomPaddingStub);
     expect(Object.hasOwn(explorerView, 'sort')).toBe(false);
     expect(FileExplorerViewStub.prototype.sort).toBe(ORIGINAL_EXPLORER_SORT);
     vi.advanceTimersByTime(REFRESH_DELAY_IN_MILLISECONDS);
@@ -593,9 +544,7 @@ describe('NavigatorBarComponent', () => {
     expect(fixture.folderMapComponent.refresh).not.toHaveBeenCalled();
 
     await view.setMode(view.editMode);
-    view.editMode.updateBottomPadding(SCROLL_PAST_END_HEIGHT);
     expect(getBars(editor.sizerEl)).toHaveLength(0);
-    expect(editor.contentEl.style.paddingBottom).toBe(SCROLL_PAST_END_PADDING);
   });
 
   function createFixture(): Fixture {

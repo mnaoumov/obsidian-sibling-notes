@@ -1,6 +1,5 @@
 import type {
   App,
-  MarkdownEditView,
   PaneType
 } from 'obsidian';
 
@@ -50,20 +49,14 @@ interface ViewBars {
 const REFRESH_DELAY_IN_MILLISECONDS = 50;
 
 /**
- * The space below the bottom bar in the editor: the scroll-past-end space the editor would otherwise put above it.
- */
-const SCROLL_PAST_END_CSS_PROPERTY = '--sibling-notes-scroll-past-end';
-const NO_PADDING = '0px';
-
-/**
  * Marks an editor's `.cm-sizer` while the bottom bar is in it, so the stylesheet moves the scroll-past-end space
- * that Obsidian 1.16 and later set through CSS alone.
+ * from below the last line to below the bar.
  */
 const BOTTOM_BAR_IN_EDITOR_CSS_CLASS = 'sibling-notes-bottom-bar-in-editor';
 
 /**
  * Marks an editor's `.cm-sizer` while either bar is in it, so the stylesheet keeps the bars above the embedded
- * backlinks' grid row in Obsidian 1.16 and later.
+ * backlinks' grid row.
  */
 const NAVIGATOR_BAR_IN_EDITOR_CSS_CLASS = 'sibling-notes-navigator-bar-in-editor';
 
@@ -75,10 +68,9 @@ const NAVIGATOR_BAR_IN_EDITOR_CSS_CLASS = 'sibling-notes-navigator-bar-in-editor
  * title and the properties, as it does in the virtual folder note, and the bottom bar right after the last line:
  *
  * - In the editor, the bars are children of `.cm-sizer`: the top bar its first child, the bottom bar right after
- *   `.cm-contentContainer`. The editor puts its scroll-past-end space on the content's bottom padding, so that
- *   space is moved below the bottom bar, keeping the bar right under the last line. Up to 1.15 the editor writes
- *   that padding inline from `updateBottomPadding`, which is patched. From 1.16 it is CSS alone
- *   (`--editor-bottom-space` on `.cm-sizer`), so the sizer is marked and the stylesheet moves the space.
+ *   `.cm-contentContainer`. The editor puts its scroll-past-end space on the content's bottom padding through CSS
+ *   (`--editor-bottom-space` on `.cm-sizer`), so the sizer is marked and the stylesheet moves that space below
+ *   the bottom bar, keeping the bar right under the last line.
  * - In Reading view, the top bar starts the renderer's header section and the bottom bar starts its footer
  *   section. Either section is re-measured after a change, because the renderer lays sections out by their
  *   measured heights.
@@ -88,7 +80,6 @@ export class NavigatorBarComponent extends ComponentEx {
   private readonly bars = new Map<MarkdownView, ViewBars>();
   private readonly folderMapComponent: FolderMapComponent;
   private readonly getVisibility: () => NavigatorBarVisibility;
-  private isEditViewPatched = false;
   private isFileExplorerViewPatched = false;
   private readonly monkeyAroundComponent = new MonkeyAroundComponent();
   private readonly requestRefresh = debounce(() => {
@@ -160,7 +151,6 @@ export class NavigatorBarComponent extends ComponentEx {
     this.patchFileExplorerView();
 
     for (const view of views) {
-      this.patchEditView(view.editMode);
       const viewBars = this.getOrCreateBars(view);
       this.placeBars(view);
       this.updateBars(view, viewBars);
@@ -200,45 +190,6 @@ export class NavigatorBarComponent extends ComponentEx {
   }
 
   /**
-   * Moves the editor's scroll-past-end space from the content's bottom padding to below the bottom bar.
-   * Without it the bar would sit half a pane below the last line.
-   *
-   * @param editView - The editor, right after it set its bottom padding.
-   */
-  private moveBottomPadding(editView: MarkdownEditView): void {
-    const bottomEl = this.bars.get(editView.view)?.bottom.el;
-    if (bottomEl?.parentElement !== editView.sizerEl) {
-      return;
-    }
-    const contentEl = editView.cm.contentDOM;
-    bottomEl.setCssProps({ [SCROLL_PAST_END_CSS_PROPERTY]: contentEl.style.paddingBottom });
-    // An inline write on purpose: the editor writes this padding inline on every re-measure, and a class would
-    // Lose to it without `!important`.
-    contentEl.setCssStyles({ paddingBottom: NO_PADDING });
-  }
-
-  private patchEditView(editView: MarkdownEditView): void {
-    if (this.isEditViewPatched) {
-      return;
-    }
-    this.isEditViewPatched = true;
-    // The editor's class is not exported, so its prototype is reached through an instance.
-    const editViewPrototype = Object.getPrototypeOf(editView) as MarkdownEditView;
-    // Obsidian 1.16 dropped the method and sets the space through CSS, which the stylesheet handles.
-    if (typeof (editViewPrototype as Partial<MarkdownEditView>).updateBottomPadding !== 'function') {
-      return;
-    }
-    this.monkeyAroundComponent.registerMethodPatch({
-      $object: editViewPrototype,
-      methodName: 'updateBottomPadding',
-      patchHandler: ({ fallback, originalThis }) => {
-        fallback();
-        this.moveBottomPadding(originalThis);
-      }
-    });
-  }
-
-  /**
    * Refreshes the bars whenever the File explorer re-sorts: after a change of sort order, and after a
    * custom-sort plugin asks for a sort.
    */
@@ -275,7 +226,6 @@ export class NavigatorBarComponent extends ComponentEx {
       const { renderer } = view.previewMode;
       const headerEl = renderer.header?.el;
       const footerEl = renderer.footer?.el;
-      bottom.el.setCssProps({ [SCROLL_PAST_END_CSS_PROPERTY]: '' });
       view.editMode.sizerEl.removeClasses([BOTTOM_BAR_IN_EDITOR_CSS_CLASS, NAVIGATOR_BAR_IN_EDITOR_CSS_CLASS]);
       if (
         headerEl && this.placeOrRemove(top.el, showTopBar, headerEl.firstElementChild === top.el, () => {
@@ -309,7 +259,7 @@ export class NavigatorBarComponent extends ComponentEx {
     sizerEl.toggleClass(BOTTOM_BAR_IN_EDITOR_CSS_CLASS, bottom.el.parentElement === sizerEl);
     sizerEl.toggleClass(NAVIGATOR_BAR_IN_EDITOR_CSS_CLASS, top.el.parentElement === sizerEl || bottom.el.parentElement === sizerEl);
     if (isTopChanged || isBottomChanged) {
-      // Re-runs `updateBottomPadding`, which puts the scroll-past-end space back where it belongs.
+      // The editor's content changed its height without a document change, so the editor re-measures itself.
       editView.onResize();
     }
   }
@@ -329,7 +279,6 @@ export class NavigatorBarComponent extends ComponentEx {
         return false;
       }
       el.detach();
-      el.setCssProps({ [SCROLL_PAST_END_CSS_PROPERTY]: '' });
       return true;
     }
     if (isInPlace) {

@@ -284,7 +284,7 @@ function createFixture(): Fixture {
       activeFile = path === null ? null : app.vault.getFileByPath(path);
     },
     setActiveFolderView(path: null | string): void {
-      const folder: null | TFolderOriginal = path === null ? null : app.vault.getFolderByPath(path);
+      const folder = path === null ? null : app.vault.getFolderByPath(path);
       activeFolderView = castTo<VirtualFolderNoteView>({ folder });
     },
     setViewState
