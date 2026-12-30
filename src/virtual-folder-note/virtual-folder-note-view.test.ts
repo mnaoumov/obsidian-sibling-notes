@@ -309,6 +309,20 @@ describe('VirtualFolderNoteView', () => {
     expect(enterButton.style.display).toBe('');
   });
 
+  it('keeps the items\' elements on a refresh that changes nothing, and replaces them when an item is renamed', async () => {
+    const { app, view } = fixture;
+    await openView(fixture, 'd');
+    const itemEl = query(view, '.sibling-notes-virtual-folder-note-item[data-path="d/a.md"]');
+
+    view.refresh();
+    expect(query(view, '.sibling-notes-virtual-folder-note-item[data-path="d/a.md"]')).toBe(itemEl);
+
+    await app.vault.rename(getFile(app, 'd/a.md'), 'd/a2.md');
+    view.refresh();
+    expect(itemEl.isConnected).toBe(false);
+    expect(query(view, '.sibling-notes-virtual-folder-note-item[data-path="d/a2.md"]').textContent).toBe('a2');
+  });
+
   it('says so when its folder is deleted, with no Enter button and no items', async () => {
     const { app, view } = fixture;
     await openView(fixture, 'd');

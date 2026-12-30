@@ -21,6 +21,7 @@ import {
 import type { FolderMapComponent } from '../folder-map/folder-map-component.ts';
 import type { SiblingNavigator } from '../navigation/sibling-navigator.ts';
 import type { NavigatorBarVisibility } from '../navigator-bar/navigator-bar-component.ts';
+import type { RenderSignature } from '../rendering/render-signature.ts';
 import type { FolderNoteConventions } from './folder-note-finder.ts';
 
 import {
@@ -32,6 +33,10 @@ import {
   NavigatorBar,
   NavigatorBarPlacement
 } from '../navigator-bar/navigator-bar.ts';
+import {
+  getItemSignature,
+  isSameSignature
+} from '../rendering/render-signature.ts';
 import { findFolderNote } from './folder-note-finder.ts';
 
 /**
@@ -116,6 +121,7 @@ export class VirtualFolderNoteView extends ItemView {
   private renderedFolderNote: null | TFile = null;
   private renderedFolderNoteComponent: Component | null = null;
   private renderedFolderNotePath: null | string = null;
+  private renderedItemsSignature: null | RenderSignature = null;
   private renderVersion = 0;
   private readonly siblingNavigator: SiblingNavigator;
   private topBar: NavigatorBar | null = null;
@@ -155,8 +161,8 @@ export class VirtualFolderNoteView extends ItemView {
   }
 
   /**
-   * Shows the folder as it is now: the bars, the items, the Enter button and the folder note. The folder
-   * note is rendered again only when it is another note, or when it changed.
+   * Shows the folder as it is now: the bars, the items, the Enter button and the folder note. The items
+   * are rendered again only when they changed, and the folder note only when it is another note or it changed.
    */
   public refresh(): void {
     if (this._folder && this.app.vault.getAbstractFileByPath(this._folder.path) !== this._folder) {
@@ -187,6 +193,7 @@ export class VirtualFolderNoteView extends ItemView {
     await super.onOpen();
     this.containerEl.addClass(VirtualFolderNoteViewCssClass.View);
     this.contentEl.empty();
+    this.renderedItemsSignature = null;
 
     const onAction = this.navigate.bind(this);
     const barParams = {
@@ -334,10 +341,15 @@ export class VirtualFolderNoteView extends ItemView {
       return;
     }
     const folder = this._folder;
+    const items = folder ? getFolderSequence(this.app, folder) : [];
+    const signature = [folder, folder?.path, ...items.flatMap((item) => getItemSignature(item))];
+    if (isSameSignature(this.renderedItemsSignature, signature)) {
+      return;
+    }
+    this.renderedItemsSignature = signature;
+
     inlineTitleEl.setText(folder?.name ?? 'This folder no longer exists.');
     itemsEl.empty();
-
-    const items = folder ? getFolderSequence(this.app, folder) : [];
     enterButton.disabled = items.length === 0;
     enterButton.toggle(folder !== null);
     if (folder && items.length === 0) {

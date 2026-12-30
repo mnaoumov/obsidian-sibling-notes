@@ -121,6 +121,18 @@ describe('FolderMap', () => {
     expect(map.el.querySelectorAll('.is-targeted')).toHaveLength(0);
   });
 
+  it('keeps its elements when an update changes nothing, and replaces them when something does', () => {
+    const { map, state } = createFixture();
+    map.update(state);
+    const itemEl = getByPath(map, '.sibling-notes-folder-map-item', 'a/b/x.md');
+
+    map.update({ ...state, items: [...state.items], targets: new Map(state.targets) });
+    expect(getByPath(map, '.sibling-notes-folder-map-item', 'a/b/x.md')).toBe(itemEl);
+
+    map.update({ ...state, targets: new Map() });
+    expect(getByPath(map, '.sibling-notes-folder-map-item', 'a/b/x.md')).not.toBe(itemEl);
+  });
+
   it('opens a file or a breadcrumb folder, and enters a subfolder', () => {
     const { map, onEnter, onOpen, state } = createFixture();
     map.update(state);

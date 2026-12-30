@@ -6,10 +6,16 @@ import {
   TFolder
 } from 'obsidian';
 
+import type { RenderSignature } from '../rendering/render-signature.ts';
+
 import { getItemDisplayName } from '../navigation/folder-sequence.ts';
 import { NavigationAction } from '../navigation/navigation-action.ts';
 import { NAVIGATION_ACTION_DEFINITIONS } from '../navigation/navigation-command-handler.ts';
 import { NAVIGATOR_BAR_ACTIONS } from '../navigator-bar/navigator-bar.ts';
+import {
+  getItemSignature,
+  isSameSignature
+} from '../rendering/render-signature.ts';
 
 /**
  * The CSS classes of the map. They are the plugin's public styling surface, so a theme or a snippet can
@@ -102,6 +108,7 @@ export class FolderMap {
   public readonly el: HTMLElement;
 
   private readonly params: FolderMapConstructorParams;
+  private renderedSignature: null | RenderSignature = null;
   private targetedPath: null | string = null;
 
   public constructor(params: FolderMapConstructorParams) {
@@ -127,11 +134,17 @@ export class FolderMap {
   }
 
   /**
-   * Shows a folder, or a placeholder when there is nothing to show.
+   * Shows a folder, or a placeholder when there is nothing to show. A state that would look the same leaves the
+   * elements as they are.
    *
    * @param state - The state, or `null` when the leaf shows no file or folder.
    */
   public update(state: FolderMapState | null): void {
+    const signature = getStateSignature(state);
+    if (isSameSignature(this.renderedSignature, signature)) {
+      return;
+    }
+    this.renderedSignature = signature;
     this.el.empty();
     if (!state) {
       this.el.createDiv({ cls: FolderMapCssClass.Empty, text: 'Open a note to see its folder.' });
@@ -227,6 +240,26 @@ export class FolderMap {
       });
     }
   }
+}
+
+/**
+ * Lists everything the map renders from a state.
+ *
+ * @param state - The state, or `null` when there is nothing to show.
+ * @returns The signature.
+ */
+function getStateSignature(state: FolderMapState | null): RenderSignature {
+  if (!state) {
+    return [];
+  }
+  return [
+    state.rootName,
+    state.currentItem,
+    state.folderPath.length,
+    ...state.folderPath.flatMap((folder) => getItemSignature(folder)),
+    ...state.items.flatMap((item) => getItemSignature(item)),
+    ...NAVIGATOR_BAR_ACTIONS.map((action) => state.targets.get(action))
+  ];
 }
 
 /**
