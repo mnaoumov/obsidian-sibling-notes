@@ -4,7 +4,7 @@ In a folder's sequence, a subfolder is an item like any note. `Sibling Notes` sh
 
 Open the virtual folder note of `Appendix`, the subfolder of `Materials/01 Folder navigation/`.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Open the virtual folder note of Appendix
 ---
@@ -30,7 +30,7 @@ The view follows the vault: add, rename or delete an item, edit the folder note,
 
 Press **Enter** to go to the first item.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Open Appendix, then enter it
 ---
@@ -50,7 +50,7 @@ Folder notes are a convention, not an Obsidian feature, so the plugin looks for 
 
 The first one that finds a note wins, in that order. `Appendix` uses the inside convention. The folder [Projects](<./Materials/04 Virtual folder note/Projects.md>) in `Materials/04 Virtual folder note/` uses the beside one: its folder note `Projects.md` sits next to it.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Open the virtual folder note of Projects
 ---
@@ -61,7 +61,7 @@ Manual equivalent: open `Projects.md` in `Materials/04 Virtual folder note/` and
 
 The view lists [Garden](<./Materials/04 Virtual folder note/Projects/Garden.md>) and [Kitchen](<./Materials/04 Virtual folder note/Projects/Kitchen.md>), and below them shows `Projects.md`. Turn off the beside convention, and `Projects` has no folder note anymore:
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Stop using a note beside the folder
 ---
@@ -73,7 +73,7 @@ Manual equivalent: turn off **Note beside the folder** under **Folder notes** in
 
 Put it back:
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Use a note beside the folder again
 ---
@@ -84,7 +84,7 @@ Manual equivalent: turn **Note beside the folder** back on.
 
 The inside convention works the same way. Turn it off, and `Appendix` has no folder note anymore:
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Stop using a note inside the folder
 ---
@@ -96,7 +96,7 @@ Manual equivalent: turn off **Note inside the folder** under **Folder notes** in
 
 Put it back:
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Use a note inside the folder again
 ---

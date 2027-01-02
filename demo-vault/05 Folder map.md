@@ -4,7 +4,7 @@ The navigator bar shows where you are in a folder, `3 / 4`. The **folder map** s
 
 Open `Chapter 2` and show its folder map.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Open Chapter 2, then show the folder map
 ---
@@ -31,7 +31,7 @@ Click an item to open it. Click a subfolder, such as `Appendix`, to go into it: 
 
 The pin at the top of the map moves it to the right side panel, where it stays open and follows whichever note you are on. While the map is pinned, the map button reveals the side panel instead of opening a popover.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Pin the folder map
 ---
@@ -43,7 +43,7 @@ Manual equivalent: click the pin at the top of the folder map, or run `Sibling N
 
 Unpin it:
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Unpin the folder map
 ---

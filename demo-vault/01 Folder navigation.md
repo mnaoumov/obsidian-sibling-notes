@@ -8,7 +8,7 @@ The walkthrough below uses the folder `Materials/01 Folder navigation/`. The Fil
 
 Open `Chapter 1` to start from it.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Open Chapter 1
 ---
@@ -19,7 +19,7 @@ Manual equivalent: click `Chapter 1` in the File explorer.
 
 Now step to the next item. Run it twice and you are on `Chapter 3`, the last item. Next is then unavailable, because the sequence does not wrap around.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Go to the next item
 ---
@@ -34,7 +34,7 @@ The other steps work the same way:
 - `Go to the first item in the folder` and **Go to the last item in the folder** jump to either end.
 - **Go a page up in the folder** and **Go a page down in the folder** move several items at once, and stop at the ends. How many is the **Page size** setting, in [02 Settings](<./02 Settings.md>).
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Go to the first item
 ---
@@ -49,7 +49,7 @@ The first item is the subfolder `Appendix`. A subfolder is an item like any othe
 
 On a subfolder's virtual folder note, `Go into the folder, to its first item` opens the first item inside it.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Go to the first item, then go into it
 ---
@@ -66,7 +66,7 @@ Manual equivalent: run `Sibling Notes: Go to the first item in the folder`, then
 
 From a note inside a subfolder, `Go up to the parent folder` goes to the parent folder's sequence and lands on the subfolder you just left, which opens its virtual folder note.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Open Appendix/Notes, then go up
 ---
@@ -80,7 +80,7 @@ Manual equivalent: open `Notes` in `Appendix`, then run `Sibling Notes: Go up to
 
 The steps follow whatever order the File explorer shows, so change its sort order and they change with it. Sort the File explorer from Z to A, then step from `Chapter 2`:
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Sort from Z to A, open Chapter 2, then go to the next item
 ---
@@ -93,7 +93,7 @@ Manual equivalent: click the sort button at the top of the File explorer, pick *
 
 `Chapter 1` should now be open, because it comes after `Chapter 2` in Z to A order. The subfolder `Appendix` stays first: the File explorer keeps folders on top in every sort order, and so does the plugin. Put the order back:
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Sort from A to Z again
 ---

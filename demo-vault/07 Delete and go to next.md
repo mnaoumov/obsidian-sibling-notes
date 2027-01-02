@@ -8,7 +8,7 @@ Reviewing a folder often means reading a note, deciding it can go, and moving on
 
 Deleting is real, so this walkthrough uses a throwaway folder, `Materials/07 Delete and go to next`, with three notes. The first button builds it, or rebuilds the notes you already deleted, and opens `Article 2`:
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Fill the inbox and open Article 2
 ---
@@ -19,7 +19,7 @@ Manual equivalent: create a folder with a few notes you do not need, and open on
 
 Now delete `Article 2` and go to the next item:
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Delete the current file and go to the next item
 ---
