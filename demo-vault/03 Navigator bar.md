@@ -4,7 +4,7 @@
 
 Open `Chapter 2` to see them.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Open Chapter 2
 ---
@@ -36,7 +36,7 @@ The bar follows the File explorer. Change its sort order, or rename, add or dele
 
 Each bar has a setting. Hide the top bar:
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Hide the top bar
 ---
@@ -47,7 +47,7 @@ Manual equivalent: turn off **Show the top bar** in **Settings → Community plu
 
 Put it back:
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Show the top bar
 ---

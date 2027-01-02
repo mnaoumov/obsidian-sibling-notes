@@ -37,7 +37,7 @@ Which note a virtual folder note shows as the folder's note. See [04 Virtual fol
 
 Change the setting without leaving this note. The change applies live, so there is no reload.
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Set pageSize to 2
 ---
@@ -48,7 +48,7 @@ Manual equivalent: type `2` into **Page size** in the settings tab.
 
 With a page size of 2, open `Chapter 1` in [01 Folder navigation](<./01 Folder navigation.md>) and go a page down: you land on `Chapter 3`. When you are done, put it back:
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Reset pageSize to its default
 ---

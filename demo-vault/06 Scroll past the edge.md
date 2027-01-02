@@ -4,7 +4,7 @@
 
 It is off by default, because it changes how scrolling behaves. Turn it on for both edges:
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Scroll past either edge to move
 ---
@@ -15,7 +15,7 @@ Manual equivalent: pick **Both edges: previous and next** from **Open by scrolli
 
 Then open `Chapter 1`:
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Open Chapter 1
 ---
@@ -44,7 +44,7 @@ Only the note itself pulls. A wheel over a code block, an embed or anything else
 
 ## Turn it off
 
-```code-button
+```codescript-toolkit-button
 ---
 caption: Turn scrolling past the edge off
 ---
